@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pay_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Empleado" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+
+        <EditText android:id="@+id/txtEmployeeNum" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Numero de Empleado" />
+        <EditText android:id="@+id/txtPosition" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Puesto" />
+        <EditText android:id="@+id/txtSalary" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Salario" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtIban" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="IBAN (ej. CR12345678901234567890)" />
+        <EditText android:id="@+id/txtMonth" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Mes (1-12 &lt;= actual)" android:inputType="number" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Banco:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnBank" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/recru_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Candidato" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+
+        <EditText android:id="@+id/txtProvince" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Provincia" />
+        <EditText android:id="@+id/txtCanton" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Canton" />
+        <EditText android:id="@+id/txtDistrict" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Distrito" />
+        <EditText android:id="@+id/txtTargetCompany" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Empresa Destino" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Roles:" android:layout_marginTop="8dp"/>
+        <CheckBox android:id="@+id/chkSoftware" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Software" />
+        <CheckBox android:id="@+id/chkInfra" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Infra" />
+        <CheckBox android:id="@+id/chkRedes" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Redes" />
+        <CheckBox android:id="@+id/chkSeguridad" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Seguridad" />
+        <CheckBox android:id="@+id/chkQA" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="QA" />
+
+        <EditText android:id="@+id/txtSalaryExpectation" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Expectativa Salarial" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtExperienceYears" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Años de Experiencia" android:inputType="number" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Registro (&lt;= ahora):" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-15 10:00" />
+
+
+    </LinearLayout>
+</ScrollView>

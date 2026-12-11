@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/inv_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Registrador" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+
+        <EditText android:id="@+id/txtProductCode" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Codigo Producto" />
+        <EditText android:id="@+id/txtProductName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Producto" />
+        <EditText android:id="@+id/txtQuantity" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cantidad (&gt; 0)" android:inputType="number" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Proveedor:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnSupplier" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        <EditText android:id="@+id/txtUnitCost" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Costo Unitario" android:inputType="numberDecimal" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha y Hora (&lt;= ahora):" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-15 10:00" />
+
+
+    </LinearLayout>
+</ScrollView>

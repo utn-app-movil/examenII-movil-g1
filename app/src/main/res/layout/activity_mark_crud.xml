@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/mark_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Creador" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+
+        <EditText android:id="@+id/txtCode" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Codigo Campaña" />
+        <EditText android:id="@+id/txtCampaignName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Campaña" />
+        <EditText android:id="@+id/txtBudget" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Presupuesto (&gt; 0)" android:inputType="numberDecimal" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Canal:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnChannel" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        <EditText android:id="@+id/txtLeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lider Campaña" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Provincia:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnProvince" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Inicio (yyyy-MM-dd):" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtStartDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-01-01" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Fin (&gt;= inicio):" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtEndDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-06-30" />
+
+
+    </LinearLayout>
+</ScrollView>

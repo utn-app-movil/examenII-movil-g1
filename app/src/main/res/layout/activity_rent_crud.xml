@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/rent_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="12dp" />
+
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Conductor" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tipo de Vehiculo:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnVehicleType" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Placa:" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtPlate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="ABC-123" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kilometraje:" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtMileage" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="50000" android:inputType="numberDecimal" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Licencia Conducir:" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtDriverLicense" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="B1" />
+
+
+    </LinearLayout>
+</ScrollView>
