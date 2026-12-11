@@ -17,19 +17,20 @@ graph TD
 ```
 
 ### Principios de Operación:
-1. **Inicio de Sesión Liviano (Login)**: Al autenticarse el usuario en la pantalla de Logueo (`LoginActivity`), la API REST **solamente retorna el token de autenticación y los datos del perfil de usuario** (`user_session`). **No se descargan catálogos globales ni territoriales durante el Login**.
+1. **Inicio de Sesión y Sesión de Usuario**: Al autenticarse el usuario en la pantalla de Logueo (`LoginActivity`), la API REST retorna el token de autenticación y los datos del perfil de usuario, los cuales **se almacenan en la base de datos local de Room (`user_session`)**.
 2. **Carga Automática de Catálogos por Actividad (On-Demand)**: 
    > ⚠️ **REQUERIMIENTO OBLIGATORIO**: **Al iniciar la pantalla de cada actividad** (ya sea `ListActivity` o `CrudActivity`), la aplicación **DEBE realizar una llamada a la API REST** para obtener la información actualizada del catálogo maestro correspondiente a dicha actividad (tomando como referencia la matriz de la **Sección 3**). 
    > 
-   > Los datos de catálogo recibidos de la API REST (incluyendo tipos de cambio o la jerarquía de provincias/cantones/distritos si la actividad lo requiere) se guardan/actualizan en las tablas de **Room** (`@Upsert`), y la interfaz de usuario (Spinners/DropdownLists, CheckBoxes, AutoComplete) lee e ilustra la información observando la base de datos local de Room.
-3. **Listado con Filtros (`ListActivity`)**:
-   - Observa la base de datos Room mediante `Flow` / `LiveData`.
-   - Incluye controles UI para filtrado (por nombre, fecha, categoría o provincia/ubicación).
-   - Realiza sincronización en segundo plano con `GET /api/{modulo}` para refrescar la base de datos local.
+   > Los datos de catálogo recibidos de la API REST se guardan/actualizan en las tablas de **Room** (`@Upsert`), y la interfaz de usuario (Spinners/DropdownLists, CheckBoxes, AutoComplete) lee y utiliza esta información exclusivamente para el despliegue de datos en el layout.
+3. **Listado de Registros (`ListActivity`)**:
+   - La funcionalidad de listado opera **directamente con la API REST** consumiendo su respectivo endpoint (`GET /api/{modulo}`) para obtener y mostrar los datos en la interfaz.
 4. **Mantenimiento CRUD (`CrudActivity`)**:
-   - Las operaciones de creación (`POST`), edición (`PUT`) y eliminación (`DELETE`) ejecutan primero la petición a la API REST.
-   - Al recibir una respuesta exitosa (HTTP `200 OK` o `201 Created`), se actualiza o elimina el registro en la BD de Room.
-5. **Auditoría de Sesión**:
+   - Las operaciones de creación (`POST`), edición (`PUT`) y eliminación (`DELETE`) se ejecutan **directamente contra los endpoints de la API REST**.
+5. **Uso de la Base de Datos Local (Room)**:
+   - El uso de la base de datos de Room está destinado **únicamente** a:
+     - Guardar la sesión del usuario logueado (`user_session`).
+     - Guardar los catálogos de cada actividad para que la activity los utilice en el despliegue de datos en su layout.
+6. **Auditoría de Sesión**:
    - En **todas las actividades**, cuando se ejecute un registro (`POST`) o una actualización (`PUT`), la aplicación **DEBE incluir en el cuerpo del JSON enviado a los endpoints el identificador del usuario logueado** (`createdBy`), obtenido de la sesión activa almacenada en Room (`user_session`).
 
 ---
