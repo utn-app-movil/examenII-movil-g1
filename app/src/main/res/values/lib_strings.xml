@@ -21,6 +21,7 @@
     <string name="lib_error_date_order">La fecha de devolución debe ser posterior a la fecha de reserva</string>
     <string name="lib_saving">Guardando…</string>
     <string name="lib_deleting">Eliminando…</string>
+    <string name="lib_error_id">La cédula debe tener de 9 a 12 dígitos, sin guiones</string>
 
     <string-array name="lib_books">
         <item>Don Quijote</item>

@@ -150,6 +150,10 @@ class LibCrudActivity : AppCompatActivity() {
         if (!isFilled(txtId, txtName, txtFirstName, txtLastName, txtPhone, txtEmail, txtAddress, txtResDate, txtRetDate)) return
 
         val id = txtId.text.toString().trim()
+        if (!id.matches(Regex("\\d{9,12}"))) {
+            txtId.error = getString(R.string.lib_error_id)
+            return
+        }
         val phone = txtPhone.text.toString().trim().toIntOrNull()
         if (phone == null) {
             txtPhone.error = getString(R.string.lib_error_phone)

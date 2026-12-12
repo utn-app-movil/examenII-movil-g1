@@ -6,11 +6,10 @@ import cr.ac.utn.examenI.data.remote.*
 import kotlinx.coroutines.flow.Flow
 
 private const val LIB_TAG = "LibRepository"
-private const val LIB_CATALOG_CATEGORY = "LIB_CATALOG"
 
 class LibRepository(
     private val dao: LibDao,
-    private val catalogDao: MasterCatalogDao,
+    private val branchDao: LibBranchDao,
     private val api: LibApiService
 ) : IBaseRepository<LibEntity> {
 
@@ -24,21 +23,14 @@ class LibRepository(
             val response = api.getCatalog()
             val branches = response.body()?.data?.branches.orEmpty()
             if (response.isSuccessful && branches.isNotEmpty()) {
-                catalogDao.upsertAll(branches.map {
-                    MasterCatalogEntity(
-                        code = "LIB_${it.id.ifBlank { it.name }}",
-                        category = LIB_CATALOG_CATEGORY,
-                        description = it.name,
-                        numericValue = it.maxLoanDays.toDouble()
-                    )
-                })
+                branchDao.upsertAll(branches.map { LibBranchEntity(it.id, it.name, it.maxLoanDays) })
             } else if (!response.isSuccessful) {
                 Log.e(LIB_TAG, "catalog failed: ${response.code()} ${response.errorBody()?.string()}")
             }
         } catch (e: Exception) {
             Log.e(LIB_TAG, "catalog error", e)
         }
-        return catalogDao.getByCategory(LIB_CATALOG_CATEGORY).map { it.description }
+        return branchDao.getAll().map { it.name }
     }
 
     override suspend fun syncList() {

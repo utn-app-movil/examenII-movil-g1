@@ -21,6 +21,7 @@
     <string name="lib_error_date_order">Return date must be after the reservation date</string>
     <string name="lib_saving">Saving…</string>
     <string name="lib_deleting">Deleting…</string>
+    <string name="lib_error_id">ID must have 9 to 12 digits, no dashes</string>
 
     <string-array name="lib_books">
         <item>Don Quijote</item>

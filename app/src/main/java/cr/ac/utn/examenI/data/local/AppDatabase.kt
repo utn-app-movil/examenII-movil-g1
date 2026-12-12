@@ -38,9 +38,10 @@ import androidx.room.RoomDatabase
         TrainEntity::class,
         VacEntity::class,
         VehEntity::class,
-        WatEntity::class
+        WatEntity::class,
+        LibBranchEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -59,6 +60,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun fliDao(): FliDao
     abstract fun invDao(): InvDao
     abstract fun libDao(): LibDao
+    abstract fun libBranchDao(): LibBranchDao
     abstract fun licDao(): LicDao
     abstract fun markDao(): MarkDao
     abstract fun medDao(): MedDao
