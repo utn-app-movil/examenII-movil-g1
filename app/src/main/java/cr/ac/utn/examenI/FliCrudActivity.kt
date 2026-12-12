@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
@@ -14,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import cr.ac.utn.examenI.domain.model.Country
+import cr.ac.utn.examenI.data.local.AppDatabase
 import cr.ac.utn.examenI.domain.model.FliModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
@@ -32,12 +31,31 @@ class FliCrudActivity : AppCompatActivity() {
     private lateinit var txtAddress: EditText
     private lateinit var spnOriginCountry: Spinner
     private lateinit var spnDestCountry: Spinner
+    private lateinit var spnAirline: Spinner
+    private lateinit var txtPassengers: EditText
     private lateinit var txtFlightNum: EditText
     private lateinit var txtDateTime: EditText
 
     private val viewModel: FliViewModel by viewModels()
     private var currentId: String? = null
-    private val countries = Country.values()
+
+    private var airportList = listOf(
+        "San José (SJO)",
+        "Liberia (LIR)",
+        "Bogotá (BOG)",
+        "Ciudad de Panamá (PTY)",
+        "Miami (MIA)",
+        "Ciudad de México (MEX)",
+        "Madrid (MAD)"
+    )
+
+    private var airlineList = listOf(
+        "Avianca",
+        "Copa Airlines",
+        "American Airlines",
+        "Aeroméxico",
+        "Iberia"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,26 +76,46 @@ class FliCrudActivity : AppCompatActivity() {
         txtAddress = findViewById(R.id.txtAddress)
         spnOriginCountry = findViewById(R.id.spnOriginCountry)
         spnDestCountry = findViewById(R.id.spnDestCountry)
+        spnAirline = findViewById(R.id.spnAirline)
+        txtPassengers = findViewById(R.id.txtPassengers)
         txtFlightNum = findViewById(R.id.txtFlightNum)
         txtDateTime = findViewById(R.id.txtDateTime)
 
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, countries)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnOriginCountry.adapter = adapter
-        spnDestCountry.adapter = adapter
-
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
+        setupSpinners()
 
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
             loadExistingData(currentId!!)
         } else {
+            txtPassengers.setText("1")
             txtDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(2)))
         }
 
+        lifecycleScope.launch {
+            val airports = viewModel.fetchCatalog()
+            val airlines = viewModel.fetchAirlinesCatalog()
+            if (airports.isNotEmpty()) {
+                airportList = airports
+            }
+            if (airlines.isNotEmpty()) {
+                airlineList = airlines
+            }
+            setupSpinners()
+            if (!currentId.isNullOrEmpty()) {
+                loadExistingData(currentId!!)
+            }
+        }
+    }
 
+    private fun setupSpinners() {
+        val airportAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, airportList)
+        airportAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spnOriginCountry.adapter = airportAdapter
+        spnDestCountry.adapter = airportAdapter
+
+        val airlineAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, airlineList)
+        airlineAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spnAirline.adapter = airlineAdapter
     }
 
     private fun loadExistingData(id: String) {
@@ -91,13 +129,17 @@ class FliCrudActivity : AppCompatActivity() {
             txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
-            
-            val originPos = countries.indexOfFirst { it.displayName == item.originCountry }
+
+            val originPos = airportList.indexOfFirst { it.equals(item.originCountry, ignoreCase = true) }
             if (originPos >= 0) spnOriginCountry.setSelection(originPos)
-            
-            val destPos = countries.indexOfFirst { it.displayName == item.destCountry }
+
+            val destPos = airportList.indexOfFirst { it.equals(item.destCountry, ignoreCase = true) }
             if (destPos >= 0) spnDestCountry.setSelection(destPos)
 
+            val airlinePos = airlineList.indexOfFirst { it.equals(item.airline, ignoreCase = true) }
+            if (airlinePos >= 0) spnAirline.setSelection(airlinePos)
+
+            txtPassengers.setText(item.passengers.toString())
             txtFlightNum.setText(item.flightNumber)
             txtDateTime.setText(item.flightDateTime)
         }
@@ -111,8 +153,10 @@ class FliCrudActivity : AppCompatActivity() {
         val phone = txtPhone.text.toString().toIntOrNull() ?: 0
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val originCountry = (spnOriginCountry.selectedItem as? Country)?.displayName ?: ""
-        val destCountry = (spnDestCountry.selectedItem as? Country)?.displayName ?: ""
+        val origin = spnOriginCountry.selectedItem?.toString() ?: ""
+        val destination = spnDestCountry.selectedItem?.toString() ?: ""
+        val airline = spnAirline.selectedItem?.toString() ?: ""
+        val passengers = txtPassengers.text.toString().toIntOrNull() ?: 1
         val flightNum = txtFlightNum.text.toString().trim().uppercase()
         val dateTimeStr = txtDateTime.text.toString().trim()
 
@@ -121,8 +165,14 @@ class FliCrudActivity : AppCompatActivity() {
             return
         }
 
-        if (originCountry == destCountry) {
-            Toast.makeText(this, "El país de origen y destino deben ser diferentes.", Toast.LENGTH_SHORT).show()
+        val flightNumRegex = Regex("^[A-Za-z0-9]{2,4}-?[A-Za-z0-9]{1,5}$")
+        if (!flightNum.matches(flightNumRegex)) {
+            Toast.makeText(this, "Formato de número de vuelo inválido (ej. AB1234, CM-412).", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (origin.equals(destination, ignoreCase = true)) {
+            Toast.makeText(this, "El país de origen y destino seleccionado no pueden ser iguales.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -137,42 +187,51 @@ class FliCrudActivity : AppCompatActivity() {
             return
         }
 
-        val model = FliModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
-            email = email,
-            address = address,
-            originCountry = originCountry,
-            destCountry = destCountry,
-            flightNumber = flightNum,
-            flightDateTime = dateTimeStr
-        )
-
         lifecycleScope.launch {
+            val session = AppDatabase.getInstance(applicationContext).userSessionDao().getSession()
+            val userId = session?.userId ?: "USR-001"
+
+            val model = FliModel(
+                recordId = currentId ?: "",
+                id = id,
+                name = name,
+                firstName = firstName,
+                lastName = lastName,
+                phone = phone,
+                email = email,
+                address = address,
+                originCountry = origin,
+                destCountry = destination,
+                airline = airline,
+                passengers = passengers,
+                flightNumber = flightNum,
+                flightDateTime = dateTimeStr,
+                createdBy = userId
+            )
+
             val success = viewModel.save(model, currentId.isNullOrEmpty())
             if (success) {
                 Toast.makeText(this@FliCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
                 finish()
             } else {
-                Toast.makeText(this@FliCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+                val errorMsg = viewModel.lastError ?: "Error al guardar en el servidor"
+                Toast.makeText(this@FliCrudActivity, errorMsg, Toast.LENGTH_LONG).show()
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val recordIdToDelete = currentId.takeIf { !it.isNullOrEmpty() } ?: txtId.text.toString().trim()
+        if (recordIdToDelete.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
-                val success = viewModel.delete(id)
+                val success = viewModel.delete(recordIdToDelete)
                 if (success) {
                     Toast.makeText(this@FliCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
                     finish()
                 } else {
-                    Toast.makeText(this@FliCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                    val errorMsg = viewModel.lastError ?: getString(R.string.TextDeleteError)
+                    Toast.makeText(this@FliCrudActivity, errorMsg, Toast.LENGTH_LONG).show()
                 }
             }
         }

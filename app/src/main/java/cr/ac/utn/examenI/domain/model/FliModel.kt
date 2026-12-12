@@ -11,6 +11,8 @@ data class FliModel(
     override val address: String = "",
     val originCountry: String = "",
     val destCountry: String = "",
+    val airline: String = "",
+    val passengers: Int = 1,
     val flightNumber: String = "",
     val flightDateTime: String = "",
     val createdBy: String = ""
