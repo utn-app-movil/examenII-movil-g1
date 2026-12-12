@@ -1,5 +1,8 @@
 package cr.ac.utn.examenI.domain.model
 
+/**
+ * Domain model for an event registration, extending [Person] for OOP inheritance.
+ */
 data class EveModel(
     val recordId: String = "",
     override val id: String = "",
@@ -19,6 +22,7 @@ data class EveModel(
     val district: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
+
     override val fullName: String
-        get() = "$name $firstName $lastName - Evento: $eventType ($venue)".trim()
+        get() = "$name $firstName $lastName | $eventType - $venue ($seatNumber) | $eventDateTime".trim()
 }

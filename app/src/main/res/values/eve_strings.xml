@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Event Module UI Labels and Hints -->
+    <string name="eve_search_hint">Search by attendee, venue, type or institution...</string>
+    <string name="eve_empty_list">No event registrations found.</string>
+    <string name="eve_label_record_id">Record ID: %1$s</string>
+    <string name="eve_hint_id">ID / Cedula (9-12 digits)</string>
+    <string name="eve_hint_name">First Name</string>
+    <string name="eve_hint_first_name">First Last Name</string>
+    <string name="eve_hint_last_name">Second Last Name</string>
+    <string name="eve_hint_phone">Phone (8 digits)</string>
+    <string name="eve_hint_email">Email Address</string>
+    <string name="eve_hint_address">Address</string>
+    <string name="eve_hint_institution">Institution</string>
+    <string name="eve_label_province">Province (Catalog):</string>
+    <string name="eve_label_canton">Canton (Catalog):</string>
+    <string name="eve_label_district">District (Catalog):</string>
+    <string name="eve_label_venue">Venue (Catalog):</string>
+    <string name="eve_venue_details_format">Location: %1$s, %2$s, %3$s | Capacity: %4$d</string>
+    <string name="eve_no_venues_for_location">No venues in selected area. Showing all available venues.</string>
+    <string name="eve_hint_seat_num">Seat Number (e.g. A-12)</string>
+    <string name="eve_label_event_type">Event Type:</string>
+    <string name="eve_label_date_time">Event Date and Time (yyyy-MM-dd HH:mm):</string>
+    <string name="eve_hint_date_time">2026-12-20 20:00</string>
+    <string name="eve_btn_pick_date_time">Select Date &amp; Time</string>
+    <string name="eve_btn_save">Save Registration</string>
+    <string name="eve_btn_delete">Delete Registration</string>
+
+    <!-- Event Types Dropdown Items -->
+    <string-array name="eve_event_types">
+        <item>Teatro</item>
+        <item>Cine</item>
+        <item>Concierto</item>
+        <item>Conferencia</item>
+        <item>Congreso Académico</item>
+    </string-array>
+
+    <!-- Validation and Status Messages -->
+    <string name="eve_loading_catalog">Loading event catalogs...</string>
+    <string name="eve_error_catalog_empty">Could not load venue catalog from server or local DB.</string>
+    <string name="eve_error_required_fields">Please complete all required fields.</string>
+    <string name="eve_error_invalid_id">ID / Cedula must contain 9 to 12 digits.</string>
+    <string name="eve_error_invalid_phone">Phone number must contain exactly 8 digits.</string>
+    <string name="eve_error_invalid_email">Please enter a valid email address.</string>
+    <string name="eve_error_invalid_seat">Seat format must be like A-12 (1-2 uppercase letters, hyphen, 1-3 digits).</string>
+    <string name="eve_error_no_venue">Please select a valid venue from the catalog.</string>
+    <string name="eve_error_no_event_type">Please select an event type.</string>
+    <string name="eve_error_invalid_date_time">Invalid date/time format. Use yyyy-MM-dd HH:mm.</string>
+    <string name="eve_error_past_date_time">Event date and time must be in the future.</string>
+    <string name="eve_error_duplicate_seat">Seat %1$s is already taken for this venue and date/time.</string>
+    <string name="eve_error_duplicate_person">This person is already registered for this venue and date/time.</string>
+    <string name="eve_error_missing_record_id">Cannot delete a record that has not been saved yet.</string>
+</resources>

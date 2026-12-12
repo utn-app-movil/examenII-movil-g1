@@ -1,41 +1,220 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/eve_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp">
 
     <LinearLayout
+        android:id="@+id/eve_formContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/eve_txtTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingBottom="8dp"
             android:text="@string/eve_title"
             android:textSize="20sp"
-            android:textStyle="bold"
-            android:paddingBottom="12dp" />
+            android:textStyle="bold" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Asistente" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <TextView
+            android:id="@+id/eve_txtRecordId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="8dp"
+            android:textStyle="italic"
+            android:visibility="gone" />
 
-        <EditText android:id="@+id/txtInstitution" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Institucion" />
-        <EditText android:id="@+id/txtVenue" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lugar / Venue" />
-        <EditText android:id="@+id/txtSeatNum" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Numero de Asiento (Unico por evento)" />
+        <EditText
+            android:id="@+id/eve_txtId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_id"
+            android:inputType="number"
+            android:maxLength="12" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tipo de Evento:" android:layout_marginTop="8dp"/>
-        <Spinner android:id="@+id/spnEventType" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText
+            android:id="@+id/eve_txtName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_name"
+            android:inputType="textPersonName" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha y Hora (yyyy-MM-dd HH:mm):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-05-20 20:00" />
+        <EditText
+            android:id="@+id/eve_txtFirstName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_first_name"
+            android:inputType="textPersonName" />
 
+        <EditText
+            android:id="@+id/eve_txtLastName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_last_name"
+            android:inputType="textPersonName" />
+
+        <EditText
+            android:id="@+id/eve_txtPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_phone"
+            android:inputType="phone"
+            android:maxLength="8" />
+
+        <EditText
+            android:id="@+id/eve_txtEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_email"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/eve_txtAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_address"
+            android:inputType="textPostalAddress" />
+
+        <EditText
+            android:id="@+id/eve_txtInstitution"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_institution"
+            android:inputType="text" />
+
+        <TextView
+            android:id="@+id/eve_lblProvince"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/eve_label_province"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/eve_spnProvince"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp" />
+
+        <TextView
+            android:id="@+id/eve_lblCanton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/eve_label_canton"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/eve_spnCanton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp" />
+
+        <TextView
+            android:id="@+id/eve_lblDistrict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/eve_label_district"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/eve_spnDistrict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp" />
+
+        <TextView
+            android:id="@+id/eve_lblVenue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/eve_label_venue"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/eve_spnVenue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp" />
+
+        <TextView
+            android:id="@+id/eve_txtVenueDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:paddingBottom="6dp"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/eve_txtSeatNum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/eve_hint_seat_num"
+            android:inputType="textCapCharacters" />
+
+        <TextView
+            android:id="@+id/eve_lblEventType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/eve_label_event_type"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/eve_spnEventType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp" />
+
+        <TextView
+            android:id="@+id/eve_lblDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/eve_label_date_time"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <EditText
+                android:id="@+id/eve_txtDateTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/eve_hint_date_time"
+                android:inputType="datetime" />
+
+            <Button
+                android:id="@+id/eve_btnPickDateTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/eve_btn_pick_date_time" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/eve_btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/eve_btn_save" />
+
+        <Button
+            android:id="@+id/eve_btnDelete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/eve_btn_delete"
+            android:visibility="gone" />
 
     </LinearLayout>
 </ScrollView>
