@@ -57,37 +57,45 @@ El servidor rechaza un préstamo más largo que el máximo de la sede (por ejemp
 |---|---|
 | Campos vacíos | ![Campos vacíos](screenshots/prueba7.png) |
 | Teléfono y correo inválidos | ![Teléfono y correo](screenshots/prueba8.png) |
-| Sin libro seleccionado | ![Sin libro](screenshots/09-validation-no-book.png) |
-| Fecha mal escrita | ![Fecha mal escrita](screenshots/10-validation-date-format.png) |
-| Devolución antes de la reserva | ![Orden de fechas](screenshots/11-validation-date-order.png) |
+| Sin libro seleccionado | ![Sin libro](screenshots/prueba9.png) |
+| Fecha mal escrita | ![Fecha mal escrita](screenshots/prueba10.png) |
+| Devolución antes de la reserva | ![Orden de fechas](screenshots/prueba11.png) |
 
 ### 2.5 Crear (POST)
-![Formulario de creación](screenshots/12-create-form.png)
-![Reserva creada en la lista](screenshots/13-create-success.png)
-![Logcat: POST /api/books (201)](screenshots/14-create-logcat.png)
+![Formulario de creación](screenshots/prueba12.png)
+
+![Reserva creada en la lista](screenshots/prueba13.png)
+
+![Logcat: POST /api/books (201)](screenshots/prueba14.png)
 
 ### 2.6 Duplicado
 No se permite otra reserva con la misma cédula, sede y fecha de reserva.
 
-![Mensaje de duplicado](screenshots/15-duplicate.png)
+![Mensaje de duplicado](screenshots/prueba15.png)
 
 ### 2.7 Editar (PUT)
-![Formulario de edición](screenshots/16-edit-form.png)
-![Logcat: PUT /api/books/{recordId} (200)](screenshots/17-edit-logcat.png)
+![Formulario de edición](screenshots/prueba16.png)
+
+![Logcat: PUT /api/books/{recordId} (200)](screenshots/prueba17.png)
 
 ### 2.8 Eliminar (DELETE)
-![Diálogo de eliminación](screenshots/18-delete-dialog.png)
-![Logcat: DELETE /api/books/{recordId} (200)](screenshots/19-delete-logcat.png)
+![Diálogo de eliminación](screenshots/prueba18.png)
+
+![Logcat: DELETE /api/books/{recordId} (200)](screenshots/prueba19.png)
 
 ### 2.9 Búsqueda
-![Búsqueda por texto](screenshots/20-search-1.png)
-![Resultado filtrado](screenshots/21-search-2.png)
+![Búsqueda por texto](screenshots/prueba20.png)
+
+![Resultado filtrado](screenshots/prueba21.png)
+
+![Resultado vacio](screenshots/prueba22.png)
 
 ### 2.10 Persistencia en Room
 Al cerrar y volver a abrir la app, la lista se muestra desde Room y luego se refresca con el servidor.
 
-![Persistencia (1)](screenshots/22-room-1.png)
-![Persistencia (2)](screenshots/23-room-2.png)
+![Persistencia (1)](screenshots/prueba23.png)
+
+![Persistencia (2)](screenshots/prueba24.png)
 
 ## 3. Evidencias de debugging
 
@@ -96,9 +104,11 @@ Al cerrar y volver a abrir la app, la lista se muestra desde Room y luego se ref
 - **Causa:** en `LibViewModel`, `repository` era un `lateinit var` y `itemsFlow` lo usaba en su inicializador, que se ejecuta al construir el ViewModel, antes de que `repository` tuviera valor.
 - **Solución:** `repository` se inicializa con `RepositoryFactory.getLibRepository(application)` y se declara antes de `itemsFlow`.
 
-![Logcat: excepción](screenshots/24-crash-logcat.png)
-![Stack trace](screenshots/25-crash-trace.png)
-![Library abierta tras la corrección](screenshots/26-crash-fixed.png)
+![Logcat: excepción](screenshots/prueba25.png)
+
+![Stack trace](screenshots/prueba26.png)
+
+![Library abierta tras la corrección](screenshots/prueba27.png)
 
 ### 3.2 Cédula rechazada por el servidor
 - **Error:** `400 VALIDATION_ERROR: id: Debe tener de 9 a 12 dígitos, sin guiones.`
@@ -106,8 +116,9 @@ Al cerrar y volver a abrir la app, la lista se muestra desde Room y luego se ref
 - **Solución:** `LibCrudActivity.doSave()` valida `\d{9,12}` antes de enviar y muestra el error en el campo (`lib_error_id`).
 - **Propuesta:** documentar las reglas de validación en el OpenAPI.
 
-![Error en el campo de cédula](screenshots/27-id-error-app.png)
-![Logcat: 400 del servidor](screenshots/28-id-error-logcat.png)
+![Error en el campo de cédula](screenshots/prueba28.png)
+
+![Logcat: 400 del servidor](screenshots/prueba29.png)
 
 ### 3.3 Libro inexistente
 - **Error:** `400 BOOK_NOT_FOUND: El libro 'El Principito' no existe.`
@@ -115,8 +126,9 @@ Al cerrar y volver a abrir la app, la lista se muestra desde Room y luego se ref
 - **Solución:** `lib_books` solo contiene los títulos que el servidor acepta.
 - **Propuesta:** que el catálogo devuelva también la lista de libros, para no duplicarla en la app.
 
-![App con el libro rechazado](screenshots/29-book-error-app.png)
-![Logcat: BOOK_NOT_FOUND](screenshots/30-book-error-logcat.png)
+![App con el libro rechazado](screenshots/prueba30.png)
+
+![Logcat: BOOK_NOT_FOUND](screenshots/prueba31.png)
 
 ### 3.4 Errores detectados al revisar el código (corregidos)
 | Problema | Causa | Solución |
