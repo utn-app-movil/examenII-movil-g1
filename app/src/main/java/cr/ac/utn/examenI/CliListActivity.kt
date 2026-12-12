@@ -75,7 +75,9 @@ class CliListActivity : AppCompatActivity(), OnItemClickListener {
             allItems
         } else {
             allItems.filter {
-                it.fullName.contains(query, ignoreCase = true) ||
+                it.id.contains(query, ignoreCase = true) ||
+                        it.recordId.contains(query, ignoreCase = true) ||
+                        it.fullName.contains(query, ignoreCase = true) ||
                         it.companyName.contains(query, ignoreCase = true) ||
                         it.corporateId.contains(query, ignoreCase = true) ||
                         it.province.contains(query, ignoreCase = true)
@@ -85,6 +87,7 @@ class CliListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, CliCrudActivity::class.java, EXTRA_ID, obj.id)
+        val recordKey = if (obj is CliModel && obj.recordId.isNotEmpty()) obj.recordId else obj.id
+        util.openActivity(this, CliCrudActivity::class.java, EXTRA_ID, recordKey)
     }
 }
