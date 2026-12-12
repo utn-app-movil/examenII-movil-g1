@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pha_no_session">No hay sesión activa. Inicie sesión de nuevo.</string>
+    <string name="pha_search_hint">Buscar por nombre o cédula</string>
+
+    <string name="pha_label_id">Cédula</string>
+    <string name="pha_label_name">Nombre</string>
+    <string name="pha_label_first_name">Primer apellido</string>
+    <string name="pha_label_last_name">Segundo apellido</string>
+    <string name="pha_label_phone">Teléfono</string>
+    <string name="pha_label_email">Correo</string>
+    <string name="pha_label_address">Dirección</string>
+    <string name="pha_label_medications">Medicamentos</string>
+    <string name="pha_label_total_amount">Monto total</string>
+    <string name="pha_label_date_time">Fecha y hora</string>
+    <string name="pha_hint_total_amount">Ej: 15000</string>
+    <string name="pha_hint_date_time">Toque para elegir fecha y hora</string>
+
+    <string name="pha_error_id">La cédula debe tener entre 9 y 12 dígitos.</string>
+    <string name="pha_error_name">El nombre es obligatorio.</string>
+    <string name="pha_error_first_name">El primer apellido es obligatorio.</string>
+    <string name="pha_error_last_name">El segundo apellido es obligatorio.</string>
+    <string name="pha_error_phone">El teléfono debe tener 8 números.</string>
+    <string name="pha_error_email">El correo es obligatorio y debe tener un correo válido.</string>
+    <string name="pha_error_address">La dirección es obligatoria.</string>
+    <string name="pha_error_medications">Seleccione al menos un medicamento.</string>
+    <string name="pha_error_total_amount">El monto debe ser mayor a cero.</string>
+    <string name="pha_error_date_time">La fecha y hora no puede ser futura.</string>
+    <string name="pha_error_no_record">No hay un registro para borrar.</string>
+</resources>

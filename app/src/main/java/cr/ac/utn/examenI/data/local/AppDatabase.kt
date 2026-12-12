@@ -40,7 +40,7 @@ import androidx.room.RoomDatabase
         VehEntity::class,
         WatEntity::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

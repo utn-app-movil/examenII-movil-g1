@@ -22,8 +22,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class PhaListActivity : AppCompatActivity(), OnItemClickListener {
-    private lateinit var rvList: RecyclerView
-    private lateinit var txtSearch: EditText
+    private lateinit var phaRvList: RecyclerView
+    private lateinit var phaTxtSearch: EditText
     private val viewModel: PhaViewModel by viewModels()
 
     private var allItems = emptyList<PhaModel>()
@@ -38,15 +38,15 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
-        rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
+        phaRvList = findViewById(R.id.pha_rvList)
+        phaRvList.layoutManager = LinearLayoutManager(this)
+        phaTxtSearch = findViewById(R.id.pha_txtSearch)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<Button>(R.id.pha_btnAdd).setOnClickListener {
             util.openActivity(this, PhaCrudActivity::class.java)
         }
 
-        txtSearch.addTextChangedListener(object : TextWatcher {
+        phaTxtSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 filterList(s.toString())
@@ -57,7 +57,7 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
         lifecycleScope.launch {
             viewModel.itemsFlow.collectLatest { list ->
                 allItems = list
-                filterList(txtSearch.text.toString())
+                filterList(phaTxtSearch.text.toString())
             }
         }
     }
@@ -75,15 +75,18 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
             allItems
         } else {
             allItems.filter {
-                it.fullName.contains(query, ignoreCase = true) ||
-                        it.medicineName.contains(query, ignoreCase = true) ||
-                        it.medicineCode.contains(query, ignoreCase = true)
+                it.name.contains(query, ignoreCase = true) ||
+                        it.lastName.contains(query, ignoreCase = true) ||
+                        it.id.contains(query, ignoreCase = true) ||
+                        it.recordId.contains(query, ignoreCase = true)
             }
         }
-        rvList.adapter = ListAdapter(filtered, this)
+        phaRvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, PhaCrudActivity::class.java, EXTRA_ID, obj.id)
+        if (obj is PhaModel) {
+            util.openActivity(this, PhaCrudActivity::class.java, EXTRA_ID, obj.recordId)
+        }
     }
 }
