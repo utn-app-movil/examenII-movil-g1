@@ -35,12 +35,14 @@ import androidx.room.RoomDatabase
         RentEntity::class,
         ShipEntity::class,
         SinEntity::class,
+        BankEntity::class,
+        SinpeLimitEntity::class,
         TrainEntity::class,
         VacEntity::class,
         VehEntity::class,
         WatEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

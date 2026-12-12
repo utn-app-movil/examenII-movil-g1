@@ -77,7 +77,7 @@ class SinListActivity : AppCompatActivity(), OnItemClickListener {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
                         it.description.contains(query, ignoreCase = true) ||
-                        it.targetPhone.toString().contains(query)
+                        it.recipientPhone.contains(query)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)

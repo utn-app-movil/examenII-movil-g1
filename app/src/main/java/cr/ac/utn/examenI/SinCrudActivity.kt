@@ -3,7 +3,6 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -12,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import cr.ac.utn.examenI.data.local.AppDatabase
 import cr.ac.utn.examenI.domain.model.SinModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
@@ -24,8 +24,6 @@ class SinCrudActivity : AppCompatActivity() {
     private lateinit var txtName: EditText
     private lateinit var txtFirstName: EditText
     private lateinit var txtLastName: EditText
-    private lateinit var txtEmail: EditText
-    private lateinit var txtAddress: EditText
     private lateinit var txtOriginPhone: EditText
     private lateinit var txtRecipientPhone: EditText
     private lateinit var txtRecipientName: EditText
@@ -50,8 +48,6 @@ class SinCrudActivity : AppCompatActivity() {
         txtName = findViewById(R.id.txtName)
         txtFirstName = findViewById(R.id.txtFirstName)
         txtLastName = findViewById(R.id.txtLastName)
-        txtEmail = findViewById(R.id.txtEmail)
-        txtAddress = findViewById(R.id.txtAddress)
         txtOriginPhone = findViewById(R.id.txtOriginPhone)
         txtRecipientPhone = findViewById(R.id.txtRecipientPhone)
         txtRecipientName = findViewById(R.id.txtRecipientName)
@@ -69,8 +65,6 @@ class SinCrudActivity : AppCompatActivity() {
         } else {
             txtDateTime.setText(util.formatDateTime(LocalDateTime.now()))
         }
-
-
     }
 
     private fun loadExistingData(id: String) {
@@ -81,13 +75,12 @@ class SinCrudActivity : AppCompatActivity() {
             txtName.setText(item.name)
             txtFirstName.setText(item.firstName)
             txtLastName.setText(item.lastName)
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            txtOriginPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtRecipientPhone.setText(if (item.targetPhone > 0) item.targetPhone.toString() else "")
+            txtOriginPhone.setText(item.originPhone)
+            txtRecipientPhone.setText(item.recipientPhone)
+            txtRecipientName.setText(item.recipientName)
             txtAmount.setText(item.amount.toString())
             txtDescription.setText(item.description)
-            txtDateTime.setText(item.transactionDate)
+            txtDateTime.setText(item.dateTime)
         }
     }
 
@@ -96,35 +89,59 @@ class SinCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val email = txtEmail.text.toString().trim()
-        val address = txtAddress.text.toString().trim()
-        val originPhone = txtOriginPhone.text.toString().toIntOrNull() ?: 0
-        val recipientPhone = txtRecipientPhone.text.toString().toIntOrNull() ?: 0
+        val originPhoneStr = txtOriginPhone.text.toString().trim()
+        val recipientPhoneStr = txtRecipientPhone.text.toString().trim()
+        val recipientName = txtRecipientName.text.toString().trim()
         val amountVal = txtAmount.text.toString().toDoubleOrNull() ?: 0.0
         val desc = txtDescription.text.toString().trim()
         val dateTimeStr = txtDateTime.text.toString().trim()
 
-        if (id.isEmpty() || name.isEmpty() || recipientPhone <= 0 || amountVal <= 0.0) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        if (id.isEmpty() || name.isEmpty() || recipientPhoneStr.isEmpty() || recipientName.isEmpty() || amountVal <= 0.0) {
+            Toast.makeText(this, "Por favor complete todos los campos requeridos.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val model = SinModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = originPhone,
-            email = email,
-            address = address,
-            targetPhone = recipientPhone,
-            amount = amountVal,
-            description = desc,
-            bankSource = "BAC",
-            transactionDate = dateTimeStr
-        )
+        // Validation: Destination phone must have 8 digits
+        if (recipientPhoneStr.length != 8) {
+            Toast.makeText(this, "El número de teléfono destino debe tener exactamente 8 dígitos.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val originPhoneInt = originPhoneStr.toIntOrNull() ?: 0
+        val recipientPhoneInt = recipientPhoneStr.toIntOrNull() ?: 0
+
+        // Validation: Origin and destination phones cannot be equal
+        if (originPhoneInt > 0 && recipientPhoneInt > 0 && originPhoneInt == recipientPhoneInt) {
+            Toast.makeText(this, "El teléfono origen y destino no pueden ser iguales.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Validation: Transaction date/time cannot be greater than current date/time
+        val parsedDateTime = util.parseStringToDateTimeModern(dateTimeStr)
+        if (parsedDateTime == null || parsedDateTime.isAfter(LocalDateTime.now())) {
+            Toast.makeText(this, "La fecha y hora no pueden ser mayores a la actual.", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         lifecycleScope.launch {
+            val session = AppDatabase.getInstance(applicationContext).userSessionDao().getSession()
+            val createdBy = session?.userId ?: "USR-001"
+
+            val model = SinModel(
+                id = id,
+                name = name,
+                firstName = firstName,
+                lastName = lastName,
+                phone = originPhoneInt,
+                originPhone = originPhoneStr,
+                recipientPhone = recipientPhoneStr,
+                recipientName = recipientName,
+                amount = amountVal,
+                description = desc,
+                dateTime = dateTimeStr,
+                createdBy = createdBy
+            )
+
             val success = viewModel.save(model, currentId.isNullOrEmpty())
             if (success) {
                 Toast.makeText(this@SinCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
