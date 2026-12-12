@@ -200,8 +200,13 @@ class ShipCrudActivity : AppCompatActivity() {
             return
         }
 
-        if (!containerNum.matches(Regex("[A-Z0-9]+"))) {
-            txtContainerNum.error = "El número de contenedor debe ser alfanumérico."
+        if (!id.matches(Regex("[0-9]{9,12}"))) {
+            txtId.error = "La identificación debe tener de 9 a 12 dígitos."
+            return
+        }
+
+        if (!containerNum.matches(Regex("CONT-[0-9]{6}"))) {
+            txtContainerNum.error = "Ingrese el número con formato CONT-123456."
             return
         }
 

@@ -20,13 +20,13 @@ interface ShipApiService {
 
     @POST("api/shipments")
     suspend fun create(
-        @Body item: ShipEntity
+        @Body item: ShipRequest
     ): Response<ApiResponse<ShipEntity>>
 
     @PUT("api/shipments/{id}")
     suspend fun update(
         @Path("id") id: String,
-        @Body item: ShipEntity
+        @Body item: ShipRequest
     ): Response<ApiResponse<ShipEntity>>
 
     @DELETE("api/shipments/{id}")

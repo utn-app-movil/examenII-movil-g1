@@ -129,9 +129,9 @@ class ShipRepository(
     ): Boolean {
         return try {
             val response = if (isNew) {
-                api.create(item)
+                api.create(item.toRequest())
             } else {
-                api.update(item.recordId, item)
+                api.update(item.recordId, item.toRequest())
             }
 
             response.isSuccessful
