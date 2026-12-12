@@ -21,4 +21,7 @@ interface InvDao {
 
     @Query("DELETE FROM tbl_inventory WHERE recordId = :recordId OR id = :recordId")
     suspend fun deleteById(recordId: String)
+
+    @Query("DELETE FROM tbl_inventory WHERE recordId NOT IN (:ids)")
+    suspend fun deleteNotIn(ids: List<String>)
 }

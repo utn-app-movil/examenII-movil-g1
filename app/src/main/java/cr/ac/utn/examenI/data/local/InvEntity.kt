@@ -3,7 +3,9 @@ package cr.ac.utn.examenI.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import cr.ac.utn.examenI.domain.model.InvModel
-
+import com.google.gson.annotations.SerializedName
+import com.google.gson.annotations.JsonAdapter
+import cr.ac.utn.examenI.data.remote.PhoneAsStringAdapter
 @Entity(tableName = "tbl_inventory")
 data class InvEntity(
     @PrimaryKey val recordId: String = "",
@@ -11,6 +13,7 @@ data class InvEntity(
     val name: String = "",
     val firstName: String = "",
     val lastName: String = "",
+    @JsonAdapter(PhoneAsStringAdapter::class)
     val phone: Int = 0,
     val email: String = "",
     val address: String = "",
@@ -19,6 +22,7 @@ data class InvEntity(
     val quantity: Int = 0,
     val supplier: String = "",
     val unitCost: Double = 0.0,
+    @SerializedName(value = "dateTime", alternate = ["entryDateTime"])
     val entryDateTime: String = "",
     val createdBy: String = ""
 ) {

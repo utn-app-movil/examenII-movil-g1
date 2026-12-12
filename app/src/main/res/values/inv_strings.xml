@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inv_hint_id">Cédula / ID del registrador</string>
+    <string name="inv_hint_name">Nombre</string>
+    <string name="inv_hint_first_name">Primer apellido</string>
+    <string name="inv_hint_last_name">Segundo apellido</string>
+    <string name="inv_hint_phone">Teléfono</string>
+    <string name="inv_hint_email">Correo electrónico</string>
+    <string name="inv_hint_address">Dirección</string>
+    <string name="inv_hint_product_code">Código del producto</string>
+    <string name="inv_hint_product_name">Nombre del producto</string>
+    <string name="inv_hint_quantity">Cantidad</string>
+    <string name="inv_label_supplier">Proveedor:</string>
+    <string name="inv_hint_unit_cost">Costo unitario</string>
+    <string name="inv_label_date_time">Fecha y hora del ingreso:</string>
+    <string name="inv_hint_date_time">yyyy-MM-dd HH:mm</string>
+    <string name="inv_hint_search">Buscar…</string>
+
+    <string name="inv_error_required_fields">Complete cédula, nombre, correo, código y nombre del producto.</string>
+    <string name="inv_error_invalid_email">El correo electrónico no es válido.</string>
+    <string name="inv_error_no_supplier">No hay proveedores disponibles. Verifique su conexión.</string>
+    <string name="inv_error_quantity">La cantidad debe ser mayor a 0.</string>
+    <string name="inv_error_unit_cost">El costo unitario debe ser mayor a 0.</string>
+    <string name="inv_error_date_format">La fecha debe tener el formato yyyy-MM-dd HH:mm.</string>
+    <string name="inv_error_date_future">La fecha y hora no pueden ser mayores a la actual.</string>
+    <string name="inv_error_no_session">No hay una sesión activa. Inicie sesión de nuevo.</string>
+    <string name="inv_error_invalid_id">La cédula debe tener de 9 a 12 dígitos, sin guiones.</string>
+</resources>
