@@ -1,22 +1,4 @@
-# Examen II – Payroll (Nómina)
-
-**Estudiante:** Sharon Yolanda Jacamo Alvarado  
-**Profesor:** Ever Barahona Mendoza  
-**Curso:** Programación de Dispositivos Móviles I – UTN  
-**Rama:** `sharon`
-
-## Lo que realicé
-
-Trabajé en el módulo de Nómina que nos asignó el profesor. Me basé en el README del proyecto y en Swagger. Utilicé el código que ya venía en el proyecto y realicé los cambios necesarios para que funcionara.
-
-- Conecté el listado, el guardado, la modificación y la eliminación directamente con la API.
-- Acomodé el formulario con los datos personales, el puesto, el salario bruto y las horas extra. Quité los campos que no correspondían al README.
-- Agregué las validaciones de los datos y los mensajes de éxito o error.
-- Cargué los puestos, los porcentajes de ley y los tipos de cambio desde la API y los guardé en Room. El formulario utiliza los puestos y porcentajes guardados en la base de datos.
-- Agregué el usuario de la sesión (`createdBy`) al guardar y modificar, y utilicé el `recordId` de la API para actualizar y eliminar.
-- Agregué las tres tablas de catálogo y la migración de la base de datos de la versión 2 a la 3 sin borrar las tablas anteriores.
-
-## Errores que encontré y cómo los solucioné
+Errores que encontré y cómo los solucioné
 
 | Error encontrado | Solución que apliqué | Evidencia |
 | --- | --- | --- |
@@ -27,7 +9,7 @@ Trabajé en el módulo de Nómina que nos asignó el profesor. Me basé en el RE
 
 ## Pruebas realizadas
 
-Realicé las pruebas en mi teléfono Xiaomi conectado a Android Studio. La aplicación compiló y pude ingresar a Nómina. También utilicé puntos de interrupción para revisar las respuestas de la API.
+Realicé las pruebas en mi teléfono. La aplicación compiló y pude ingresar a Nómina. También utilicé puntos de interrupción para revisar las respuestas de la API.
 
 | Prueba | Resultado | Evidencia |
 | --- | --- | --- |
