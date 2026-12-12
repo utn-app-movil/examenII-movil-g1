@@ -15,21 +15,20 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import cr.ac.utn.examenI.domain.model.ProdModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.ProdViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import java.util.Calendar
+import java.util.Locale
 
 class ProdCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
-    private lateinit var txtName: EditText
-    private lateinit var txtFirstName: EditText
-    private lateinit var txtLastName: EditText
-    private lateinit var txtPhone: EditText
-    private lateinit var txtEmail: EditText
-    private lateinit var txtAddress: EditText
     private lateinit var txtOrderNum: EditText
     private lateinit var chkProdA: CheckBox
     private lateinit var chkProdB: CheckBox
@@ -37,6 +36,7 @@ class ProdCrudActivity : AppCompatActivity() {
     private lateinit var txtQuantity: EditText
     private lateinit var spnTargetCompany: Spinner
     private lateinit var txtStartDate: EditText
+    private lateinit var txtDeliveryDate: EditText
 
     private val viewModel: ProdViewModel by viewModels()
     private var currentId: String? = null
@@ -53,12 +53,6 @@ class ProdCrudActivity : AppCompatActivity() {
         }
 
         txtId = findViewById(R.id.txtId)
-        txtName = findViewById(R.id.txtName)
-        txtFirstName = findViewById(R.id.txtFirstName)
-        txtLastName = findViewById(R.id.txtLastName)
-        txtPhone = findViewById(R.id.txtPhone)
-        txtEmail = findViewById(R.id.txtEmail)
-        txtAddress = findViewById(R.id.txtAddress)
         txtOrderNum = findViewById(R.id.txtOrderNum)
         chkProdA = findViewById(R.id.chkProdA)
         chkProdB = findViewById(R.id.chkProdB)
@@ -66,6 +60,7 @@ class ProdCrudActivity : AppCompatActivity() {
         txtQuantity = findViewById(R.id.txtQuantity)
         spnTargetCompany = findViewById(R.id.spnTargetCompany)
         txtStartDate = findViewById(R.id.txtStartDate)
+        txtDeliveryDate = findViewById(R.id.txtDeliveryDate)
 
         updateSpinner()
 
@@ -81,9 +76,13 @@ class ProdCrudActivity : AppCompatActivity() {
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
             loadExistingData(currentId!!)
-        } else {
-            txtStartDate.setText(util.formatDateTime(LocalDateTime.now()))
         }
+
+        txtStartDate.isFocusable = false
+        txtStartDate.setOnClickListener { showDateTimePicker(txtStartDate) }
+
+        txtDeliveryDate.isFocusable = false
+        txtDeliveryDate.setOnClickListener { showDateTimePicker(txtDeliveryDate) }
 
 
     }
@@ -99,12 +98,6 @@ class ProdCrudActivity : AppCompatActivity() {
             val item = viewModel.getById(id) ?: return@launch
             txtId.setText(item.id)
             txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
             txtOrderNum.setText(item.orderNumber)
             chkProdA.isChecked = item.productName.contains("Producto A")
             chkProdB.isChecked = item.productName.contains("Producto B")
@@ -113,50 +106,62 @@ class ProdCrudActivity : AppCompatActivity() {
             val pos = categories.indexOf(item.category)
             if (pos >= 0) spnTargetCompany.setSelection(pos)
             txtStartDate.setText(item.orderDate)
+            txtDeliveryDate.setText(item.deliveryDate)
         }
     }
 
     private fun doSave() {
         val id = txtId.text.toString().trim()
-        val name = txtName.text.toString().trim()
-        val firstName = txtFirstName.text.toString().trim()
-        val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
-        val email = txtEmail.text.toString().trim()
-        val address = txtAddress.text.toString().trim()
         val orderNum = txtOrderNum.text.toString().trim()
         val qty = txtQuantity.text.toString().toIntOrNull() ?: 0
         val category = spnTargetCompany.selectedItem?.toString() ?: ""
         val startDate = txtStartDate.text.toString().trim()
+        val deliveryDate = txtDeliveryDate.text.toString().trim()
 
-        if (id.isEmpty() || name.isEmpty() || orderNum.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        if (id.isEmpty()) {
+            Toast.makeText(this, "La cédula del cliente es obligatoria.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val selectedProds = mutableListOf<String>()
-        if (chkProdA.isChecked) selectedProds.add("Producto A")
-        if (chkProdB.isChecked) selectedProds.add("Producto B")
-        if (chkProdC.isChecked) selectedProds.add("Producto C")
+        if (orderNum.isEmpty()) {
+            Toast.makeText(this, "El número de orden es requerido.", Toast.LENGTH_SHORT).show()
+            return
+        }
 
-        val model = ProdModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
-            email = email,
-            address = address,
-            orderNumber = orderNum,
-            productName = if (selectedProds.isNotEmpty()) selectedProds.joinToString(", ") else "Producto General",
-            category = category,
-            quantity = qty,
-            totalAmount = qty * 100.0,
-            status = "PENDIENTE",
-            orderDate = startDate
-        )
+        if (qty <= 0) {
+            Toast.makeText(this, "La cantidad debe ser mayor a cero.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        if (deliveryDate.isNotEmpty() && startDate.isNotEmpty() && deliveryDate <= startDate) {
+            Toast.makeText(this, "La fecha de entrega debe ser posterior a la fecha de inicio.", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         lifecycleScope.launch {
+            // Validacion de Numero de orden duplicado
+            val allOrders = viewModel.itemsFlow.first()
+            val isDuplicate = allOrders.any { it.orderNumber == orderNum && it.id != currentId }
+            if (isDuplicate) {
+                Toast.makeText(this@ProdCrudActivity, "Error: El número de orden '$orderNum' ya existe.", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+
+            val selectedProds = mutableListOf<String>()
+            if (chkProdA.isChecked) selectedProds.add("Producto A")
+            if (chkProdB.isChecked) selectedProds.add("Producto B")
+            if (chkProdC.isChecked) selectedProds.add("Producto C")
+
+            val model = ProdModel(
+                id = id,
+                orderNumber = orderNum,
+                productName = if (selectedProds.isNotEmpty()) selectedProds.joinToString(", ") else "Producto General",
+                category = category,
+                quantity = qty,
+                orderDate = startDate,
+                deliveryDate = deliveryDate
+            )
+
             val success = viewModel.save(model, currentId.isNullOrEmpty())
             if (success) {
                 Toast.makeText(this@ProdCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
@@ -195,5 +200,23 @@ class ProdCrudActivity : AppCompatActivity() {
             R.id.mnu_cancel -> { finish(); true }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    private fun showDateTimePicker(editText: EditText) {
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+        val hour = calendar.get(Calendar.HOUR_OF_DAY)
+        val minute = calendar.get(Calendar.MINUTE)
+
+        val dpd = DatePickerDialog(this, { _, y, m, d ->
+            val tpd = TimePickerDialog(this, { _, h, min ->
+                val dateStr = String.format(Locale.getDefault(), "%04d-%02d-%02d %02d:%02d", y, m + 1, d, h, min)
+                editText.setText(dateStr)
+            }, hour, minute, true) // true para formato 24h
+            tpd.show()
+        }, year, month, day)
+        dpd.show()
     }
 }
