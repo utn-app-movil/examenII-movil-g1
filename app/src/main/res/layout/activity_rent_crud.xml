@@ -18,26 +18,158 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Conductor" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <EditText
+            android:id="@+id/txtId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tenant ID (Cedula)"
+            android:inputType="text" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tipo de Vehiculo:" android:layout_marginTop="8dp"/>
-        <Spinner android:id="@+id/spnVehicleType" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText
+            android:id="@+id/txtName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tenant First Name"
+            android:inputType="textPersonName" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Placa:" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtPlate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="ABC-123" />
+        <EditText
+            android:id="@+id/txtFirstName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="First Last Name"
+            android:inputType="textPersonName" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kilometraje:" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtMileage" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="50000" android:inputType="numberDecimal" />
+        <EditText
+            android:id="@+id/txtLastName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Second Last Name"
+            android:inputType="textPersonName" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Licencia Conducir:" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtDriverLicense" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="B1" />
+        <EditText
+            android:id="@+id/txtPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Phone Number"
+            android:inputType="number" />
 
+        <EditText
+            android:id="@+id/txtEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Email Address"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/txtAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Property / Tenant Address"
+            android:inputType="textPostalAddress" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Province:"
+            android:layout_marginTop="10dp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnProvince"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Canton:"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnCanton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="District:"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnDistrict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Property:"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnProperty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Monthly Rent:"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/txtMonthlyRent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="350000.00"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Security Deposit:"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/txtDeposit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="175000.00"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start Date (YYYY-MM-DD):"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/txtStartDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="2026-01-01"
+            android:inputType="date" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="End Date (YYYY-MM-DD):"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/txtEndDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="2027-01-01"
+            android:inputType="date" />
 
     </LinearLayout>
 </ScrollView>

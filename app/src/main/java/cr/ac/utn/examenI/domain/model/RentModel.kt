@@ -9,16 +9,20 @@ data class RentModel(
     override val phone: Int = 0,
     override val email: String = "",
     override val address: String = "",
-    val propertyAddress: String = "",
+    val propertyCode: String = "",
     val province: String = "",
     val canton: String = "",
     val district: String = "",
     val monthlyRent: Double = 0.0,
     val deposit: Double = 0.0,
-    val contractMonths: Int = 0,
     val startDate: String = "",
-    val createdBy: String = ""
+    val endDate: String = "",
+    val createdBy: String = "",
+    val createdAt: String? = null,
+    val updatedBy: String? = null,
+    val updatedAt: String? = null
 ) : Person(id, name, firstName, lastName, phone, email, address) {
+
     override val fullName: String
-        get() = "$name $firstName $lastName - Alquiler: \$$monthlyRent/mes ($province)".trim()
+        get() = "$name $firstName $lastName | $propertyCode - ₡$monthlyRent/mo ($province)".trim()
 }

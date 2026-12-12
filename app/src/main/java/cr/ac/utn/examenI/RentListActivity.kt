@@ -76,14 +76,19 @@ class RentListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.propertyAddress.contains(query, ignoreCase = true) ||
-                        it.province.contains(query, ignoreCase = true)
+                        it.id.contains(query, ignoreCase = true) ||
+                        it.recordId.contains(query, ignoreCase = true) ||
+                        it.propertyCode.contains(query, ignoreCase = true) ||
+                        it.province.contains(query, ignoreCase = true) ||
+                        it.canton.contains(query, ignoreCase = true)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, RentCrudActivity::class.java, EXTRA_ID, obj.id)
+        val rentItem = obj as? RentModel
+        val targetId = rentItem?.recordId?.ifBlank { obj.id } ?: obj.id
+        util.openActivity(this, RentCrudActivity::class.java, EXTRA_ID, targetId)
     }
 }
