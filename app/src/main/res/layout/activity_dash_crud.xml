@@ -25,6 +25,11 @@
         <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
         <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
         <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <Spinner
+            android:id="@+id/spnContributionType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
 
         <EditText android:id="@+id/txtContributionsTotal" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Total Contribuciones" android:inputType="numberDecimal" />
         <EditText android:id="@+id/txtMonth" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Mes (1-12)" android:inputType="number" />
