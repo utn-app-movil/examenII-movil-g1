@@ -22,36 +22,36 @@ data class BidEntity(
     val createdBy: String = ""
 ) {
     fun toDomain() = BidModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
-        name = name ?: "",
-        firstName = firstName ?: "",
-        lastName = lastName ?: "",
-        phone = phone ?: 0,
-        email = email ?: "",
-        address = address ?: "",
-        articleCode = articleCode ?: "",
-        description = description ?: "",
-        bidAmount = bidAmount ?: 0.0,
-        awarded = awarded ?: false,
-        bidDateTime = bidDateTime ?: "",
-        createdBy = createdBy ?: ""
+        recordId = recordId,
+        id = id.ifEmpty { recordId },
+        name = name,
+        firstName = firstName,
+        lastName = lastName,
+        phone = phone,
+        email = email,
+        address = address,
+        articleCode = articleCode,
+        description = description,
+        bidAmount = bidAmount,
+        awarded = awarded,
+        bidDateTime = bidDateTime,
+        createdBy = createdBy
     )
 }
 
 fun BidModel.toEntity() = BidEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
-    id = id ?: "",
-    name = name ?: "",
-    firstName = firstName ?: "",
-    lastName = lastName ?: "",
+    recordId = recordId,
+    id = id,
+    name = name,
+    firstName = firstName,
+    lastName = lastName,
     phone = phone,
-    email = email ?: "",
-    address = address ?: "",
-    articleCode = articleCode ?: "",
-    description = description ?: "",
+    email = email,
+    address = address,
+    articleCode = articleCode,
+    description = description,
     bidAmount = bidAmount,
     awarded = awarded,
-    bidDateTime = bidDateTime ?: "",
-    createdBy = createdBy ?: ""
+    bidDateTime = bidDateTime,
+    createdBy = createdBy
 )

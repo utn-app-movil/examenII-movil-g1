@@ -24,7 +24,7 @@
         android:id="@+id/txtSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Buscar..."
+        android:hint="@string/bid_hint_search"
         android:inputType="text"
         android:layout_marginTop="8dp" />
 
