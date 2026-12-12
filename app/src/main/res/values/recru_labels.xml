@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recru_search">Search by ID, name or vacancy</string>
+    <string name="recru_id">Identification (9–12 digits)</string>
+    <string name="recru_name">Applicant name</string>
+    <string name="recru_first_name">First surname</string>
+    <string name="recru_last_name">Second surname</string>
+    <string name="recru_phone">Phone (8 digits)</string>
+    <string name="recru_email">Email</string>
+    <string name="recru_address">Additional address details</string>
+    <string name="recru_province">Province</string>
+    <string name="recru_canton">Canton</string>
+    <string name="recru_district">District</string>
+    <string name="recru_vacancy">Vacancy</string>
+    <string name="recru_degree">Academic degree</string>
+    <string name="recru_status">Application status</string>
+    <string name="recru_experience">Years of experience</string>
+    <string name="recru_date_time">Registration date and time</string>
+    <string name="recru_date_server">Assigned automatically by the API when saved.</string>
+    <string name="recru_select">Select an option</string>
+    <string name="recru_required">Required field.</string>
+    <string name="recru_invalid_id">Enter 9 to 12 digits.</string>
+    <string name="recru_invalid_phone">Enter an 8-digit phone number.</string>
+    <string name="recru_invalid_email">Enter a valid email address.</string>
+    <string name="recru_invalid_experience">Enter a number between 0 and 60.</string>
+    <string name="recru_select_catalogs">Select a vacancy and an academic degree.</string>
+    <string name="recru_invalid_degree">The academic degree does not meet the vacancy requirements.</string>
+    <string name="recru_invalid_address">Address must not exceed 255 characters.</string>
+    <string name="recru_request_failed">API request failed. Please try again.</string>
+    <string-array name="recru_status_values">
+        <item>Recibido</item>
+        <item>Entrevistado</item>
+        <item>Contratado</item>
+        <item>Rechazado</item>
+    </string-array>
+</resources>

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/recru_list_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp">
 
     <TextView
+        android:id="@+id/recru_list_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/recru_title"
@@ -15,21 +16,21 @@
         android:paddingBottom="8dp" />
 
     <Button
-        android:id="@+id/btnAdd"
+        android:id="@+id/recru_list_add"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/text_add_new" />
 
     <EditText
-        android:id="@+id/txtSearch"
+        android:id="@+id/recru_list_search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Buscar..."
+        android:hint="@string/recru_search"
         android:inputType="text"
         android:layout_marginTop="8dp" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvList"
+        android:id="@+id/recru_list_records"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
