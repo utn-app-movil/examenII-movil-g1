@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mark_msg_required_fields">Please fill in all required fields.</string>
+    <string name="mark_msg_invalid_id">The ID must have between 9 and 12 digits.</string>
+    <string name="mark_msg_budget_invalid">The budget must be greater than 0.</string>
+    <string name="mark_msg_budget_limit">The budget exceeds the channel limit (%1$.2f).</string>
+    <string name="mark_msg_channel_invalid">The channel is not in the catalog.</string>
+    <string name="mark_msg_province_required">Please select a province.</string>
+    <string name="mark_msg_date_format">Invalid date format (yyyy-MM-dd).</string>
+    <string name="mark_msg_date_range">The start date cannot be after the end date.</string>
+    <string name="mark_msg_duplicate">A campaign with that code or name already exists.</string>
+    <string name="mark_msg_nothing_to_delete">There is no record selected to delete.</string>
+</resources>

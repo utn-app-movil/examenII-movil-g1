@@ -108,6 +108,7 @@ class MedCrudActivity : AppCompatActivity() {
         }
 
         val model = MedModel(
+            recordId = currentId ?: "",
             id = id,
             name = name,
             firstName = firstName,
@@ -133,7 +134,7 @@ class MedCrudActivity : AppCompatActivity() {
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
+        val id = currentId ?: return
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {

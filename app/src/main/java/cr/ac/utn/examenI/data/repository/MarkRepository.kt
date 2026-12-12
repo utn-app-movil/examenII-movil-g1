@@ -4,38 +4,62 @@ import cr.ac.utn.examenI.data.local.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 
-class MarkRepository(private val dao: MarkDao, private val catalogDao: MasterCatalogDao, private val api: MarkApiService) : IBaseRepository<MarkEntity> {
-    override fun getAllFlow(): Flow<List<MarkEntity>> = dao.getAllFlow()
-    override suspend fun getById(id: String): MarkEntity? = dao.getById(id)
+class MarkRepository(private val dao: MarkDao, private val catalogDao: MarkCatalogDao, private val api: MarkApiService) : IBaseRepository<MarkEntity> {
+
+    private val items = MutableStateFlow<List<MarkEntity>>(emptyList())
+
+    override fun getAllFlow(): Flow<List<MarkEntity>> = items
+
+    override suspend fun getById(id: String): MarkEntity? {
+        return try {
+            api.getAll().body()?.data?.find { it.recordId == id }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    // Catalog from API saved in Room (tbl_canales_difusion / tbl_limites_presupuesto)
     override suspend fun fetchCatalog(): List<String> {
         try {
-            val response = api.getCatalog()
-            val list = response.body()?.data?.channels?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "MARK_CATALOG", description = it) })
-                return list
+            val data = api.getCatalog().body()?.data
+            val channels = data?.channels ?: emptyList()
+            if (channels.isNotEmpty()) {
+                catalogDao.upsertChannels(channels.map { MarkChannelEntity(id = it.id, name = it.name) })
+            }
+            val limits = data?.budgetLimits ?: emptyList()
+            if (limits.isNotEmpty()) {
+                catalogDao.upsertBudgetLimits(limits.map { MarkBudgetLimitEntity(channel = it.channel, maxBudget = it.maxBudget) })
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("MARK_CATALOG").map { it.code }
+        return catalogDao.getChannels().map { it.name }
     }
+
     override suspend fun syncList() {
         try {
             val response = api.getAll()
-            if (response.isSuccessful && response.body()?.data != null) dao.upsertAll(response.body()!!.data!!)
+            if (response.isSuccessful) items.value = response.body()?.data ?: emptyList()
         } catch (e: Exception) { e.printStackTrace() }
     }
+
     override suspend fun save(item: MarkEntity, isNew: Boolean): Boolean {
-        try {
+        return try {
             val res = if (isNew) api.create(item) else api.update(item.recordId, item)
-            val updated = res.body()?.data ?: item
-            dao.upsert(updated)
-            return true
-        } catch (e: Exception) { e.printStackTrace(); dao.upsert(item); return true }
+            res.isSuccessful
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
+
     override suspend fun delete(id: String): Boolean {
-        try { api.delete(id) } catch (e: Exception) { e.printStackTrace() }
-        dao.deleteById(id)
-        return true
+        return try {
+            api.delete(id).isSuccessful
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
 }

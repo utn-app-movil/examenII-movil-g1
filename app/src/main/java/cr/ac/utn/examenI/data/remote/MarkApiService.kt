@@ -7,13 +7,18 @@ import retrofit2.http.*
 
 interface MarkApiService {
 
+    @GET("api/campaigns/catalog")
     suspend fun getCatalog(): Response<ApiResponse<MarkCatalogDto>>
 
+    @GET("api/campaigns")
     suspend fun getAll(): Response<ApiResponse<List<MarkEntity>>>
 
-    suspend fun create( item: MarkEntity): Response<ApiResponse<MarkEntity>>
+    @POST("api/campaigns")
+    suspend fun create(@Body item: MarkEntity): Response<ApiResponse<MarkEntity>>
 
-    suspend fun update( id: String,  item: MarkEntity): Response<ApiResponse<MarkEntity>>
+    @PUT("api/campaigns/{id}")
+    suspend fun update(@Path("id") id: String, @Body item: MarkEntity): Response<ApiResponse<MarkEntity>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @DELETE("api/campaigns/{id}")
+    suspend fun delete(@Path("id") id: String): Response<ApiResponse<Unit>>
 }
