@@ -85,6 +85,13 @@ class EnsListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, EnsCrudActivity::class.java, EXTRA_ID, obj.id)
+        if (obj is EnsModel) {
+            util.openActivity(
+                this,
+                EnsCrudActivity::class.java,
+                EXTRA_ID,
+                obj.recordId
+            )
+        }
     }
 }

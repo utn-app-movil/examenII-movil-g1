@@ -20,6 +20,7 @@ import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.EnsViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import cr.ac.utn.examenI.data.local.AppDatabase
 
 class EnsCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -38,8 +39,8 @@ class EnsCrudActivity : AppCompatActivity() {
 
     private val viewModel: EnsViewModel by viewModels()
     private var currentId: String? = null
-    private var companies = mutableListOf("INS", "ASSA", "MAPFRE", "BMI")
-    private val insuranceTypes = arrayOf("Responsabilidad Civil", "Incendio", "Riesgos del Trabajo", "Flotilla")
+    private val companies = mutableListOf<String>()
+    private val insuranceTypes = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,27 +66,43 @@ class EnsCrudActivity : AppCompatActivity() {
         txtStartDate = findViewById(R.id.txtStartDate)
         txtExpirationDate = findViewById(R.id.txtExpirationDate)
 
-        updateCompanySpinner()
-
-        val adapterType = ArrayAdapter(this, android.R.layout.simple_spinner_item, insuranceTypes)
-        adapterType.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnInsuranceType.adapter = adapterType
-
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                companies.clear()
-                companies.addAll(fetched)
-                updateCompanySpinner()
-            }
-        }
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtStartDate.setText(util.formatDate(LocalDate.now()))
-            txtExpirationDate.setText(util.formatDate(LocalDate.now().plusYears(1)))
+
+        lifecycleScope.launch {
+
+            viewModel.fetchCatalog()
+
+            companies.clear()
+            companies.addAll(viewModel.getCompanies())
+            updateCompanySpinner()
+
+            insuranceTypes.clear()
+            insuranceTypes.addAll(viewModel.getInsuranceTypes())
+
+            val adapterType = ArrayAdapter(
+                this@EnsCrudActivity,
+                android.R.layout.simple_spinner_item,
+                insuranceTypes
+            )
+
+            adapterType.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+            )
+
+            spnInsuranceType.adapter = adapterType
+
+            if (!currentId.isNullOrEmpty()) {
+                loadExistingData(currentId!!)
+            } else {
+                txtStartDate.setText(
+                    util.formatDate(LocalDate.now())
+                )
+
+                txtExpirationDate.setText(
+                    util.formatDate(LocalDate.now().plusYears(1))
+                )
+            }
         }
 
 
@@ -130,19 +147,33 @@ class EnsCrudActivity : AppCompatActivity() {
         val policyNum = txtPolicyNum.text.toString().trim()
         val company = spnCompany.selectedItem?.toString() ?: ""
         val insuranceType = spnInsuranceType.selectedItem?.toString() ?: ""
-        val premium = txtPremium.text.toString().toDoubleOrNull() ?: 0.0
+        val premium = txtPremium.text.toString().trim().toDoubleOrNull()
+
+        if (premium == null || premium <= 0) {
+            Toast.makeText(
+                this,
+                "Ingrese una prima válida.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
         val startDateStr = txtStartDate.text.toString().trim()
         val expirationDateStr = txtExpirationDate.text.toString().trim()
 
         if (id.isEmpty() || policyNum.isEmpty()) {
-            Toast.makeText(this, "Por favor ingrese Cédula y Número de Póliza.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Por favor ingrese Cédula y Número de Póliza.", Toast.LENGTH_SHORT)
+                .show()
             return
         }
 
         val start = util.parseStringToDateModern(startDateStr)
         val exp = util.parseStringToDateModern(expirationDateStr)
         if (start != null && exp != null && !exp.isAfter(start)) {
-            Toast.makeText(this, "La fecha de vencimiento debe ser posterior a la fecha de inicio.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "La fecha de vencimiento debe ser posterior a la fecha de inicio.",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
@@ -163,27 +194,80 @@ class EnsCrudActivity : AppCompatActivity() {
         )
 
         lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
+
+            val db = AppDatabase.getInstance(
+                this@EnsCrudActivity
+            )
+
+            val session = db.userSessionDao().getSession()
+
+            if (session == null || session.userId.isBlank()) {
+                Toast.makeText(
+                    this@EnsCrudActivity,
+                    "No se encontró la sesión del usuario.",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                return@launch
+            }
+
+            val modelToSave = model.copy(
+                recordId = currentId ?: "",
+                createdBy = session.userId
+            )
+
+            val success = viewModel.save(
+                modelToSave,
+                currentId.isNullOrEmpty()
+            )
+
             if (success) {
-                Toast.makeText(this@EnsCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@EnsCrudActivity,
+                    getString(R.string.TextSaveSuccess),
+                    Toast.LENGTH_SHORT
+                ).show()
+
                 finish()
+
             } else {
-                Toast.makeText(this@EnsCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@EnsCrudActivity,
+                    viewModel.getErrorMessage(),
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
-        util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
+        val id = currentId ?: return
+
+        if (id.isBlank()) return
+
+        util.showDialogCondition(
+            this,
+            getString(R.string.TextDeleteQuestion)
+        ) {
             lifecycleScope.launch {
+
                 val success = viewModel.delete(id)
+
                 if (success) {
-                    Toast.makeText(this@EnsCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@EnsCrudActivity,
+                        getString(R.string.TextDeleteSuccess),
+                        Toast.LENGTH_SHORT
+                    ).show()
+
                     finish()
+
                 } else {
-                    Toast.makeText(this@EnsCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@EnsCrudActivity,
+                        getString(R.string.TextDeleteError),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }

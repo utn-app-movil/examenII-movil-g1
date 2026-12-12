@@ -7,10 +7,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EnsDao {
+
     @Query("SELECT * FROM tbl_insurance_policies")
     fun getAllFlow(): Flow<List<EnsEntity>>
 
-    @Query("SELECT * FROM tbl_insurance_policies WHERE recordId = :recordId OR id = :recordId LIMIT 1")
+    @Query("SELECT * FROM tbl_insurance_policies WHERE recordId = :recordId LIMIT 1")
     suspend fun getById(recordId: String): EnsEntity?
 
     @Upsert
@@ -19,6 +20,6 @@ interface EnsDao {
     @Upsert
     suspend fun upsertAll(entities: List<EnsEntity>)
 
-    @Query("DELETE FROM tbl_insurance_policies WHERE recordId = :recordId OR id = :recordId")
+    @Query("DELETE FROM tbl_insurance_policies WHERE recordId = :recordId")
     suspend fun deleteById(recordId: String)
 }
