@@ -1,19 +1,33 @@
 package cr.ac.utn.examenI.data.remote
 
-import cr.ac.utn.examenI.data.local.LibEntity
-import cr.ac.utn.examenI.data.remote.catalog.*
+import cr.ac.utn.examenI.data.remote.catalog.LibCatalogDto
 import retrofit2.Response
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 interface LibApiService {
-
+    @GET("api/books/catalog")
     suspend fun getCatalog(): Response<ApiResponse<LibCatalogDto>>
 
-    suspend fun getAll(): Response<ApiResponse<List<LibEntity>>>
+    @GET("api/books")
+    suspend fun getAll(): Response<ApiResponse<List<LibReservationDto>>>
 
-    suspend fun create( item: LibEntity): Response<ApiResponse<LibEntity>>
+    @GET("api/books/{recordId}")
+    suspend fun getById(@Path("recordId") recordId: String): Response<ApiResponse<LibReservationDto>>
 
-    suspend fun update( id: String,  item: LibEntity): Response<ApiResponse<LibEntity>>
+    @POST("api/books")
+    suspend fun create(@Body body: LibReservationDto): Response<ApiResponse<LibReservationDto>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @PUT("api/books/{recordId}")
+    suspend fun update(
+        @Path("recordId") recordId: String,
+        @Body body: LibReservationDto
+    ): Response<ApiResponse<LibReservationDto>>
+
+    @DELETE("api/books/{recordId}")
+    suspend fun delete(@Path("recordId") recordId: String): Response<ApiResponse<Any>>
 }

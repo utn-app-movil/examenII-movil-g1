@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_hint_id">Cédula</string>
+    <string name="lib_hint_name">Nombre</string>
+    <string name="lib_hint_first_name">Primer apellido</string>
+    <string name="lib_hint_last_name">Segundo apellido</string>
+    <string name="lib_hint_phone">Teléfono</string>
+    <string name="lib_hint_email">Correo electrónico</string>
+    <string name="lib_hint_address">Dirección</string>
+    <string name="lib_hint_search">Buscar</string>
+    <string name="lib_label_books">Libros reservados</string>
+    <string name="lib_label_branch">Sede</string>
+    <string name="lib_hint_res_date">Fecha de reserva (yyyy-MM-dd HH:mm)</string>
+    <string name="lib_hint_ret_date">Fecha de devolución (yyyy-MM-dd HH:mm)</string>
+    <string name="lib_error_required">Campo obligatorio</string>
+    <string name="lib_error_phone">Teléfono inválido</string>
+    <string name="lib_error_email">Correo electrónico inválido</string>
+    <string name="lib_error_books">Seleccione al menos un libro</string>
+    <string name="lib_error_branch">Seleccione una sede</string>
+    <string name="lib_error_date_format">Use el formato yyyy-MM-dd HH:mm</string>
+    <string name="lib_error_date_order">La fecha de devolución debe ser posterior a la fecha de reserva</string>
+    <string name="lib_saving">Guardando…</string>
+    <string name="lib_deleting">Eliminando…</string>
+    <string name="lib_error_id">La cédula debe tener de 9 a 12 dígitos, sin guiones</string>
+
+    <string-array name="lib_books">
+        <item>Don Quijote</item>
+        <item>Cien Años de Soledad</item>
+        <item>El Principito</item>
+    </string-array>
+</resources>

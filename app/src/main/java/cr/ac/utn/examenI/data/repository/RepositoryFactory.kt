@@ -35,7 +35,7 @@ object RepositoryFactory {
         InvRepository(getDb(context).invDao(), getDb(context).masterCatalogDao(), ApiClient.createService(InvApiService::class.java))
 
     fun getLibRepository(context: Context): IBaseRepository<LibEntity> =
-        LibRepository(getDb(context).libDao(), getDb(context).masterCatalogDao(), ApiClient.createService(LibApiService::class.java))
+        LibRepository(getDb(context).libDao(), getDb(context).libBranchDao(), ApiClient.createService(LibApiService::class.java))
 
     fun getLicRepository(context: Context): IBaseRepository<LicEntity> =
         LicRepository(getDb(context).licDao(), getDb(context).masterCatalogDao(), ApiClient.createService(LicApiService::class.java))
