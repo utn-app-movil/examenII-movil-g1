@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/app_list_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -15,13 +15,13 @@
         android:paddingBottom="8dp" />
 
     <Button
-        android:id="@+id/btnAdd"
+        android:id="@+id/app_btn_add"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/text_add_new" />
 
     <EditText
-        android:id="@+id/txtSearch"
+        android:id="@+id/app_txt_search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Buscar..."
@@ -29,7 +29,7 @@
         android:layout_marginTop="8dp" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvList"
+        android:id="@+id/app_rv_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
