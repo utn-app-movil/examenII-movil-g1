@@ -12,15 +12,15 @@ All changes were scoped strictly to the **Clients (`cli_`)** module without modi
 - **`CliRepository.kt`** (`app/src/main/java/cr/ac/utn/examenI/data/repository/CliRepository.kt`):
   - Persists `provinces`, `cantons`, `districts` into `TerritoryDao` (`tbl_provincias`, `tbl_cantones`, `tbl_distritos`) and `services` into `MasterCatalogDao` (`master_catalogs`) when calling `GET /api/clients/catalog`.
   - Attaches `createdBy` from `UserSessionDao` (`user_session`) on `POST` and `PUT`.
-  - Checks HTTP status codes (`isSuccessful`) on `POST`, `PUT`, and `DELETE`, parsing server error messages from `ApiResponse.message` instead of silently saving locally on failure.
+  - Checks HTTP status codes (`isSuccessful`) on `POST`, `PUT`, and `DELETE`, storing `lastErrorCode` (e.g., `409` for duplicate corporate ID) instead of silently saving locally on failure.
 - **`CliViewModel.kt`** (`app/src/main/java/cr/ac/utn/examenI/viewmodel/CliViewModel.kt`):
   - Properly initialized `repository` using `AppDatabase.getInstance(application)` and `ApiClient.createService(CliApiService::class.java)`.
-  - Exposed Room catalog flows (`getProvincesFlow()`, `servicesCatalogFlow`), cascading territory queries (`getCantonsByProvince()`, `getDistrictsByCanton()`), duplicate corporate ID check, and `lastErrorMessage`.
+  - Exposed Room catalog flows (`getProvincesFlow()`, `servicesCatalogFlow`), cascading territory queries (`getCantonsByProvince()`, `getDistrictsByCanton()`), duplicate corporate ID check, and `lastErrorCode`.
 - **`CliListActivity.kt`** (`app/src/main/java/cr/ac/utn/examenI/CliListActivity.kt`):
   - Updated `onItemClick` to pass `recordId` (`CLI-XXXX`) instead of contact person `id` so editing/deleting targets the exact record.
 - **`activity_cli_crud.xml` & `CliCrudActivity.kt`**:
   - Replaced plain `EditText` fields for province, canton, and district with cascading `Spinner` controls (`spnProvince`, `spnCanton`, `spnDistrict`) backed by Room.
-  - Replaced hardcoded service `CheckBox` items with dynamic `CheckBox` items inside `cli_llServices` populated from Room (`master_catalogs`).
+  - Updated the service `CheckBox` items (`chkConsulting`, `chkSupport`, `chkDev`, `chkMaint`) dynamically from the Room catalog (`master_catalogs`).
   - Added validations for contact ID (9-12 digits), phone (8 digits), email format, corporate ID official 10-digit format and uniqueness, territory selection, and at least one selected service.
 
 ## 2. Errors Found & Solutions
@@ -38,10 +38,10 @@ All changes were scoped strictly to the **Clients (`cli_`)** module without modi
    - *Solution*: Passed `recordId` from `CliListActivity` and preserved `currentRecordId` in `CliCrudActivity` for `update` and `delete`.
 5. **Missing `createdBy` audit field & silent API error handling in `CliRepository`**:
    - *Cause*: `save()` did not include `createdBy` from `user_session` and returned `true` even when the API returned HTTP 400/409 errors.
-   - *Solution*: Read `userId` from `UserSessionDao`, verified `response.isSuccessful`, and surfaced `ApiResponse.message`.
+   - *Solution*: Read `userId` from `UserSessionDao`, verified `response.isSuccessful`, and exposed `lastErrorCode` to handle errors (including `409`).
 6. **Hardcoded UI fields instead of Room catalogs**:
-   - *Cause*: `activity_cli_crud.xml` used `EditText` for territory and hardcoded service `CheckBox` items.
-   - *Solution*: Implemented cascading territory `Spinner`s and Room-backed service `CheckBox`es.
+   - *Cause*: `activity_cli_crud.xml` used `EditText` for territory and static `CheckBox` texts.
+   - *Solution*: Implemented cascading territory `Spinner`s and updated service `CheckBox` labels from Room (`master_catalogs`).
 
 ## 3. Observations on Restricted Base Files (Not Modified)
 Per exam guidelines, the following issues were identified in base files that cannot be modified:

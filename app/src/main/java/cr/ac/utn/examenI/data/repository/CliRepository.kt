@@ -1,6 +1,5 @@
 package cr.ac.utn.examenI.data.repository
 
-import com.google.gson.Gson
 import cr.ac.utn.examenI.data.local.*
 import cr.ac.utn.examenI.data.remote.*
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +12,7 @@ class CliRepository(
     private val userSessionDao: UserSessionDao? = null
 ) : IBaseRepository<CliEntity> {
 
-    var lastErrorMessage: String? = null
+    var lastErrorCode: Int = 0
         private set
 
     override fun getAllFlow(): Flow<List<CliEntity>> = dao.getAllFlow()
@@ -29,7 +28,7 @@ class CliRepository(
     }
 
     override suspend fun fetchCatalog(): List<String> {
-        lastErrorMessage = null
+        lastErrorCode = 0
         try {
             ensureAuthToken()
             val response = api.getCatalog()
@@ -79,17 +78,16 @@ class CliRepository(
                     return services.map { it.name }
                 }
             } else {
-                lastErrorMessage = parseErrorMessage(response.errorBody()?.string(), response.code())
+                lastErrorCode = response.code()
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            lastErrorMessage = e.message
         }
         return catalogDao.getByCategory(CATALOG_CATEGORY).map { it.description.ifEmpty { it.code } }
     }
 
     override suspend fun syncList() {
-        lastErrorMessage = null
+        lastErrorCode = 0
         try {
             ensureAuthToken()
             val response = api.getAll()
@@ -98,16 +96,15 @@ class CliRepository(
                 dao.deleteAll()
                 dao.upsertAll(entities)
             } else {
-                lastErrorMessage = parseErrorMessage(response.errorBody()?.string(), response.code())
+                lastErrorCode = response.code()
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            lastErrorMessage = e.message
         }
     }
 
     override suspend fun save(item: CliEntity, isNew: Boolean): Boolean {
-        lastErrorMessage = null
+        lastErrorCode = 0
         return try {
             val session = userSessionDao?.getSession()
             if (session != null && ApiClient.authToken.isNullOrEmpty()) {
@@ -115,7 +112,7 @@ class CliRepository(
             }
             val loggedUserId = session?.userId?.ifEmpty { item.createdBy } ?: item.createdBy
             if (loggedUserId.isEmpty()) {
-                lastErrorMessage = "No se encontró una sesión de usuario activa."
+                lastErrorCode = 401
                 return false
             }
 
@@ -131,18 +128,17 @@ class CliRepository(
                 dao.upsert(res.body()!!.data!!.toEntity())
                 true
             } else {
-                lastErrorMessage = parseErrorMessage(res.errorBody()?.string(), res.code())
+                lastErrorCode = res.code()
                 false
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            lastErrorMessage = e.message
             false
         }
     }
 
     override suspend fun delete(id: String): Boolean {
-        lastErrorMessage = null
+        lastErrorCode = 0
         return try {
             ensureAuthToken()
             val res = api.delete(id)
@@ -150,12 +146,11 @@ class CliRepository(
                 dao.deleteById(id)
                 true
             } else {
-                lastErrorMessage = parseErrorMessage(res.errorBody()?.string(), res.code())
+                lastErrorCode = res.code()
                 false
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            lastErrorMessage = e.message
             false
         }
     }
@@ -167,20 +162,6 @@ class CliRepository(
                 ApiClient.authToken = session.token
             }
         }
-    }
-
-    private fun parseErrorMessage(rawBody: String?, httpCode: Int): String {
-        if (!rawBody.isNullOrBlank()) {
-            try {
-                val parsed = Gson().fromJson(rawBody, ApiResponse::class.java)
-                val serverMessage = parsed?.message
-                if (!serverMessage.isNullOrBlank()) {
-                    return serverMessage
-                }
-            } catch (_: Exception) {
-            }
-        }
-        return "Error HTTP $httpCode"
     }
 
     companion object {

@@ -25,8 +25,8 @@ class CliViewModel(application: Application) : AndroidViewModel(application), IB
         db.userSessionDao()
     )
 
-    val lastErrorMessage: String?
-        get() = repository.lastErrorMessage
+    val lastErrorCode: Int
+        get() = repository.lastErrorCode
 
     val servicesCatalogFlow: Flow<List<MasterCatalogEntity>> = repository.getServicesCatalogFlow()
 

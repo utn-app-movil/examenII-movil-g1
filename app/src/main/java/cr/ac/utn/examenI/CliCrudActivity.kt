@@ -1,7 +1,6 @@
 package cr.ac.utn.examenI
 
 import android.os.Bundle
-import android.util.Patterns
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -9,7 +8,6 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -20,7 +18,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import cr.ac.utn.examenI.data.local.CantonEntity
 import cr.ac.utn.examenI.data.local.DistrictEntity
-import cr.ac.utn.examenI.data.local.MasterCatalogEntity
 import cr.ac.utn.examenI.data.local.ProvinceEntity
 import cr.ac.utn.examenI.domain.model.CliModel
 import cr.ac.utn.examenI.util.EXTRA_ID
@@ -28,7 +25,6 @@ import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.CliViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.text.Normalizer
 
 class CliCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -43,7 +39,10 @@ class CliCrudActivity : AppCompatActivity() {
     private lateinit var spnProvince: Spinner
     private lateinit var spnCanton: Spinner
     private lateinit var spnDistrict: Spinner
-    private lateinit var cliLlServices: LinearLayout
+    private lateinit var chkConsulting: CheckBox
+    private lateinit var chkSupport: CheckBox
+    private lateinit var chkDev: CheckBox
+    private lateinit var chkMaint: CheckBox
 
     private val viewModel: CliViewModel by viewModels()
     private var currentId: String? = null
@@ -52,12 +51,10 @@ class CliCrudActivity : AppCompatActivity() {
     private var provincesList: List<ProvinceEntity> = emptyList()
     private var cantonsList: List<CantonEntity> = emptyList()
     private var districtsList: List<DistrictEntity> = emptyList()
-    private val serviceCheckBoxes = mutableListOf<CheckBox>()
 
-    private var pendingProvince: String? = null
-    private var pendingCanton: String? = null
-    private var pendingDistrict: String? = null
-    private var pendingServices: Set<String> = emptySet()
+    private var pendingProvince: String = ""
+    private var pendingCanton: String = ""
+    private var pendingDistrict: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,21 +66,6 @@ class CliCrudActivity : AppCompatActivity() {
             insets
         }
 
-        bindViews()
-        setupTerritorySpinners()
-        observeRoomCatalogs()
-
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
-
-        currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        }
-    }
-
-    private fun bindViews() {
         txtId = findViewById(R.id.txtId)
         txtName = findViewById(R.id.txtName)
         txtFirstName = findViewById(R.id.txtFirstName)
@@ -96,7 +78,22 @@ class CliCrudActivity : AppCompatActivity() {
         spnProvince = findViewById(R.id.spnProvince)
         spnCanton = findViewById(R.id.spnCanton)
         spnDistrict = findViewById(R.id.spnDistrict)
-        cliLlServices = findViewById(R.id.cli_llServices)
+        chkConsulting = findViewById(R.id.chkConsulting)
+        chkSupport = findViewById(R.id.chkSupport)
+        chkDev = findViewById(R.id.chkDev)
+        chkMaint = findViewById(R.id.chkMaint)
+
+        setupTerritorySpinners()
+        observeRoomCatalogs()
+
+        lifecycleScope.launch {
+            viewModel.fetchCatalog()
+        }
+
+        currentId = intent.getStringExtra(EXTRA_ID)
+        if (!currentId.isNullOrEmpty()) {
+            loadExistingData(currentId!!)
+        }
     }
 
     private fun setupTerritorySpinners() {
@@ -124,11 +121,7 @@ class CliCrudActivity : AppCompatActivity() {
             viewModel.getProvincesFlow().collectLatest { provinces ->
                 provincesList = provinces
                 val names = provinces.map { it.name }
-                val adapter = ArrayAdapter(
-                    this@CliCrudActivity,
-                    android.R.layout.simple_spinner_item,
-                    names
-                )
+                val adapter = ArrayAdapter(this@CliCrudActivity, android.R.layout.simple_spinner_item, names)
                 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                 spnProvince.adapter = adapter
                 selectPendingProvinceIfReady()
@@ -137,7 +130,18 @@ class CliCrudActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             viewModel.servicesCatalogFlow.collectLatest { services ->
-                renderServiceCheckBoxes(services)
+                val checkBoxes = listOf(chkConsulting, chkSupport, chkDev, chkMaint)
+                if (services.isNotEmpty()) {
+                    checkBoxes.forEachIndexed { index, checkBox ->
+                        val item = services.getOrNull(index)
+                        if (item != null) {
+                            checkBox.text = item.description.ifEmpty { item.code }
+                            checkBox.visibility = View.VISIBLE
+                        } else {
+                            checkBox.visibility = View.GONE
+                        }
+                    }
+                }
             }
         }
     }
@@ -146,11 +150,7 @@ class CliCrudActivity : AppCompatActivity() {
         lifecycleScope.launch {
             cantonsList = viewModel.getCantonsByProvince(provinceId)
             val names = cantonsList.map { it.name }
-            val adapter = ArrayAdapter(
-                this@CliCrudActivity,
-                android.R.layout.simple_spinner_item,
-                names
-            )
+            val adapter = ArrayAdapter(this@CliCrudActivity, android.R.layout.simple_spinner_item, names)
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spnCanton.adapter = adapter
 
@@ -164,10 +164,9 @@ class CliCrudActivity : AppCompatActivity() {
                 return@launch
             }
 
-            val target = pendingCanton
-            if (!target.isNullOrEmpty()) {
-                val idx = cantonsList.indexOfFirst { normalizeText(it.name) == normalizeText(target) }
-                pendingCanton = null
+            if (pendingCanton.isNotEmpty()) {
+                val idx = cantonsList.indexOfFirst { it.name.equals(pendingCanton, ignoreCase = true) }
+                pendingCanton = ""
                 if (idx >= 0) {
                     if (spnCanton.selectedItemPosition == idx) {
                         loadDistrictsForCanton(cantonsList[idx].id)
@@ -185,18 +184,13 @@ class CliCrudActivity : AppCompatActivity() {
         lifecycleScope.launch {
             districtsList = viewModel.getDistrictsByCanton(cantonId)
             val names = districtsList.map { it.name }
-            val adapter = ArrayAdapter(
-                this@CliCrudActivity,
-                android.R.layout.simple_spinner_item,
-                names
-            )
+            val adapter = ArrayAdapter(this@CliCrudActivity, android.R.layout.simple_spinner_item, names)
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spnDistrict.adapter = adapter
 
-            val target = pendingDistrict
-            if (!target.isNullOrEmpty()) {
-                val idx = districtsList.indexOfFirst { normalizeText(it.name) == normalizeText(target) }
-                pendingDistrict = null
+            if (pendingDistrict.isNotEmpty()) {
+                val idx = districtsList.indexOfFirst { it.name.equals(pendingDistrict, ignoreCase = true) }
+                pendingDistrict = ""
                 if (idx >= 0) {
                     spnDistrict.setSelection(idx)
                 }
@@ -205,44 +199,15 @@ class CliCrudActivity : AppCompatActivity() {
     }
 
     private fun selectPendingProvinceIfReady() {
-        val target = pendingProvince ?: return
-        if (provincesList.isEmpty()) return
-        val idx = provincesList.indexOfFirst { normalizeText(it.name) == normalizeText(target) }
-        pendingProvince = null
+        if (pendingProvince.isEmpty() || provincesList.isEmpty()) return
+        val idx = provincesList.indexOfFirst { it.name.equals(pendingProvince, ignoreCase = true) }
+        pendingProvince = ""
         if (idx >= 0) {
             if (spnProvince.selectedItemPosition == idx) {
                 loadCantonsForProvince(provincesList[idx].id)
             } else {
                 spnProvince.setSelection(idx)
             }
-        }
-    }
-
-    private fun renderServiceCheckBoxes(services: List<MasterCatalogEntity>) {
-        val currentlyChecked = serviceCheckBoxes
-            .filter { it.isChecked }
-            .map { normalizeText(it.text.toString()) }
-            .toSet()
-        val desiredChecked = if (pendingServices.isNotEmpty()) {
-            pendingServices.map { normalizeText(it) }.toSet()
-        } else {
-            currentlyChecked
-        }
-
-        cliLlServices.removeAllViews()
-        serviceCheckBoxes.clear()
-
-        services.forEach { service ->
-            val serviceName = service.description.ifEmpty { service.code }
-            val checkBox = CheckBox(this).apply {
-                text = serviceName
-                isChecked = desiredChecked.contains(normalizeText(serviceName))
-            }
-            cliLlServices.addView(checkBox)
-            serviceCheckBoxes.add(checkBox)
-        }
-        if (services.isNotEmpty() && pendingServices.isNotEmpty()) {
-            pendingServices = emptySet()
         }
     }
 
@@ -255,7 +220,7 @@ class CliCrudActivity : AppCompatActivity() {
             txtName.setText(item.name)
             txtFirstName.setText(item.firstName)
             txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString().padStart(8, '0') else "")
+            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
             txtCompanyName.setText(item.companyName)
@@ -266,21 +231,14 @@ class CliCrudActivity : AppCompatActivity() {
             pendingDistrict = item.district
             selectPendingProvinceIfReady()
 
-            pendingServices = item.services
-                .split(",")
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .toSet()
-
-            if (serviceCheckBoxes.isNotEmpty()) {
-                val normalized = pendingServices.map { normalizeText(it) }.toSet()
-                serviceCheckBoxes.forEach { cb ->
-                    cb.isChecked = normalized.contains(normalizeText(cb.text.toString()))
-                }
-                pendingServices = emptySet()
-            }
-
-            invalidateOptionsMenu()
+            chkConsulting.isChecked = item.services.contains(chkConsulting.text.toString(), ignoreCase = true) ||
+                item.services.contains("Consultoria", ignoreCase = true)
+            chkSupport.isChecked = item.services.contains(chkSupport.text.toString(), ignoreCase = true) ||
+                item.services.contains("Soporte", ignoreCase = true)
+            chkDev.isChecked = item.services.contains(chkDev.text.toString(), ignoreCase = true) ||
+                item.services.contains("Desarrollo", ignoreCase = true)
+            chkMaint.isChecked = item.services.contains(chkMaint.text.toString(), ignoreCase = true) ||
+                item.services.contains("Mantenimiento", ignoreCase = true)
         }
     }
 
@@ -290,6 +248,7 @@ class CliCrudActivity : AppCompatActivity() {
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
         val phoneText = txtPhone.text.toString().trim()
+        val phone = phoneText.toIntOrNull() ?: 0
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
         val companyName = txtCompanyName.text.toString().trim()
@@ -298,11 +257,21 @@ class CliCrudActivity : AppCompatActivity() {
         val canton = spnCanton.selectedItem?.toString()?.trim() ?: ""
         val district = spnDistrict.selectedItem?.toString()?.trim() ?: ""
 
-        val selectedServices = serviceCheckBoxes
-            .filter { it.isChecked }
-            .map { it.text.toString().trim() }
+        val selectedServices = mutableListOf<String>()
+        if (chkConsulting.visibility == View.VISIBLE && chkConsulting.isChecked) {
+            selectedServices.add(chkConsulting.text.toString())
+        }
+        if (chkSupport.visibility == View.VISIBLE && chkSupport.isChecked) {
+            selectedServices.add(chkSupport.text.toString())
+        }
+        if (chkDev.visibility == View.VISIBLE && chkDev.isChecked) {
+            selectedServices.add(chkDev.text.toString())
+        }
+        if (chkMaint.visibility == View.VISIBLE && chkMaint.isChecked) {
+            selectedServices.add(chkMaint.text.toString())
+        }
 
-        if (!id.matches(Regex("^\\d{9,12}$"))) {
+        if (id.length !in 9..12 || !id.all { it.isDigit() }) {
             Toast.makeText(this, "La cédula de contacto debe tener entre 9 y 12 dígitos.", Toast.LENGTH_SHORT).show()
             return
         }
@@ -312,12 +281,12 @@ class CliCrudActivity : AppCompatActivity() {
             return
         }
 
-        if (!phoneText.matches(Regex("^\\d{8}$"))) {
-            Toast.makeText(this, "El teléfono debe tener exactamente 8 dígitos.", Toast.LENGTH_SHORT).show()
+        if (phoneText.length != 8 || !phoneText.all { it.isDigit() }) {
+            Toast.makeText(this, "El teléfono debe tener 8 dígitos.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        if (email.isEmpty() || !email.contains("@") || !email.contains(".") || email.contains(" ")) {
             Toast.makeText(this, "Por favor ingrese un correo electrónico válido.", Toast.LENGTH_SHORT).show()
             return
         }
@@ -327,13 +296,13 @@ class CliCrudActivity : AppCompatActivity() {
             return
         }
 
-        if (!corpId.matches(Regex("^\\d{10}$"))) {
+        if (corpId.length != 10 || !corpId.all { it.isDigit() }) {
             Toast.makeText(this, "La cédula jurídica debe cumplir el formato oficial de 10 dígitos.", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (province.isEmpty() || canton.isEmpty() || district.isEmpty()) {
-            Toast.makeText(this, "Debe seleccionar provincia, cantón y distrito desde el catálogo.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Debe seleccionar provincia, cantón y distrito.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -354,7 +323,7 @@ class CliCrudActivity : AppCompatActivity() {
                 name = name,
                 firstName = firstName,
                 lastName = lastName,
-                phone = phoneText.toIntOrNull() ?: 0,
+                phone = phone,
                 email = email,
                 address = address,
                 companyName = companyName,
@@ -366,18 +335,16 @@ class CliCrudActivity : AppCompatActivity() {
             )
 
             val dialog = util.showProgressDialog(this@CliCrudActivity, "Guardando...")
-            val success = try {
-                viewModel.save(model, currentId.isNullOrEmpty())
-            } finally {
-                dialog.dismiss()
-            }
+            val success = viewModel.save(model, currentId.isNullOrEmpty())
+            dialog.dismiss()
 
             if (success) {
                 Toast.makeText(this@CliCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
                 finish()
+            } else if (viewModel.lastErrorCode == 409) {
+                Toast.makeText(this@CliCrudActivity, getString(R.string.TextDuplicateData), Toast.LENGTH_SHORT).show()
             } else {
-                val msg = viewModel.lastErrorMessage ?: getString(R.string.TextSaveError)
-                Toast.makeText(this@CliCrudActivity, msg, Toast.LENGTH_LONG).show()
+                Toast.makeText(this@CliCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -388,35 +355,22 @@ class CliCrudActivity : AppCompatActivity() {
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
                 val dialog = util.showProgressDialog(this@CliCrudActivity, "Eliminando...")
-                val success = try {
-                    viewModel.delete(targetRecordId)
-                } finally {
-                    dialog.dismiss()
-                }
+                val success = viewModel.delete(targetRecordId)
+                dialog.dismiss()
+
                 if (success) {
                     Toast.makeText(this@CliCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
                     finish()
                 } else {
-                    val msg = viewModel.lastErrorMessage ?: getString(R.string.TextDeleteError)
-                    Toast.makeText(this@CliCrudActivity, msg, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@CliCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
-    private fun normalizeText(input: String): String {
-        val decomposed = Normalizer.normalize(input.trim().lowercase(), Normalizer.Form.NFD)
-        return decomposed.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-    }
-
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_crud, menu)
         return true
-    }
-
-    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        menu?.findItem(R.id.mnu_delete)?.isVisible = !currentId.isNullOrEmpty()
-        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
