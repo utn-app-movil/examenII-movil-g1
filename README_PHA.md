@@ -20,10 +20,10 @@ Después:
 
 private val repository: IBaseRepository<PhaEntity> = RepositoryFactory.getPhaRepository(application.applicationContext)
 
-
+![Error 1](app/capturas/errores/Error1.png)
 ### Error 2: Las llamadas al API no tenían la ruta
 
-En `PhaApiService` los métodos estaban escritos pero sin las etiquetas de Retrofit. Sin `@GET`, `@POST`, `@PUT`, `@DELETE`, `@Path` y `@Body`, Retrofit no sabe a qué ruta llamar, así que nada de Farmacia podía funcionar. Revisé las rutas en el Swagger y las puse una por una.
+En `PhaApiService` los métodos estaban escritos pero sin las etiquetas de Retrofit. Sin `@GET`, `@POST`, `@PUT`, `@DELETE`, `@Path` y `@Body`, Retrofit no sabe a qué ruta llamar, así que nada de Farmacia podía funcionar. coloque las rutas en el Swagger y las puse una por una.
 
 Antes:
 
@@ -41,7 +41,7 @@ suspend fun getAll(): Response<ApiResponse<List<PhaEntity>>>
 @DELETE("api/pharmacy-stock/{recordId}")
 suspend fun delete(@Path("recordId") id: String): Response<ApiResponse<Unit>>
 
-
+![Error 2](app/capturas/errores/Error2.png)
 
 ### Error 3: No se usaba la sesión y el `createdBy` iba vacío
 
@@ -67,7 +67,7 @@ override suspend fun save(item: PhaModel, isNew: Boolean): Boolean {
     return repository.save(item.copy(createdBy = userId).toEntity(), isNew)
 }
 
-
+![Error 3](app/capturas/errores/Error3-5-9.png)
 
 ### Error 4: El catálogo no se guardaba bien en Room
 
@@ -89,7 +89,7 @@ catalogDao.upsertAll(types.map {
 })
 return catalogDao.getByCategory("PHA_CATALOG").map { it.description }
 
-
+![Error 4](app/capturas/errores/Error4.png)
 
 ### Error 5: La entidad tenía campos que el API no manda
 
@@ -112,7 +112,7 @@ val totalAmount: Double = 0.0,
 val dateTime: String = ""
 
 
-
+![Error 5](app/capturas/errores/Error3-5-9.png)
 
 ### Error 6: La lista buscaba mal y abría el registro equivocado
 
@@ -135,7 +135,7 @@ override fun onItemClick(obj: Identifier) {
     }
 }
 
-
+![Error 6](app/capturas/errores/Error6-7.png)
 
 
 ### Error 7: El formulario tenía los medicamentos escritos a mano
@@ -160,7 +160,7 @@ for (option in options) {
     phaLlMedications.addView(checkBox)
 }
 
-
+![Error 7](app/capturas/errores/Error6-7.png)
 
 
 ### Error 8: Borraba con la cédula y los ids no tenían prefijo
@@ -204,8 +204,8 @@ if (response.isSuccessful && saved != null) {
     true
 } else false
 
-
-
+![Error 9](app/capturas/errores/Error3-5-9.png)
+![Error 9](app/capturas/errores/Error9.png)
 
 ### Error 10: No había validaciones y la fecha se escribía a mano
 
@@ -236,7 +236,7 @@ if (dateTime == null || dateTime.isAfter(LocalDateTime.now())) {
     return getString(R.string.pha_error_date_time)
 }
 
-
+![Error 10](app/capturas/errores/Error10.png)
 
 
 
@@ -244,15 +244,15 @@ if (dateTime == null || dateTime.isAfter(LocalDateTime.now())) {
 
 ### Prueba 1: La lista abre bien
 
-![Prueba 1](app/capturas/pruebas/01-lista.)
+![Prueba 1](app/capturas/pruebas/01-lista.png)
 
 ### Prueba 2: El formulario arma los medicamentos desde Room
 
-![Prueba 2](app/capturas/pruebas/02-formulario.)
+![Prueba 2](app/capturas/pruebas/02-formulario.png)
 
 ### Prueba 3: Editar un registro
 
-![Prueba 3](app/capturas/pruebas/02-formulario.)
+![Prueba 3](app/capturas/pruebas/02-formulario.png)
 
 ![Prueba 3](app/capturas/pruebas/03-editar.png)
 
@@ -280,5 +280,7 @@ if (dateTime == null || dateTime.isAfter(LocalDateTime.now())) {
 ![Prueba 7](app/capturas/pruebas/07-borrar5.png)
 
 ### Prueba 8: Sin sesión no deja guardar
-Falto que la realizara
-
+![Prueba 8](app/capturas/pruebas/08-Sin-sesión-no-deja-guardar.png)
+![Prueba 8](app/capturas/pruebas/08-Sin-sesión-no-deja-guardar2.png)
+![Prueba 8](app/capturas/pruebas/08-Sin-sesión-no-deja-guardar3.png)
+![Prueba 8](app/capturas/pruebas/08-Sin-sesión-no-deja-guardar4.png)
