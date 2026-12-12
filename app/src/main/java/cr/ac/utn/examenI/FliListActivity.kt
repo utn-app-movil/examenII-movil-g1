@@ -85,6 +85,8 @@ class FliListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, FliCrudActivity::class.java, EXTRA_ID, obj.id)
+        val fli = obj as? FliModel
+        val selectedId = fli?.recordId?.ifEmpty { null } ?: obj.id
+        util.openActivity(this, FliCrudActivity::class.java, EXTRA_ID, selectedId)
     }
 }
