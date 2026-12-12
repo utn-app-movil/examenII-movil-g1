@@ -9,7 +9,6 @@ local.properties
 *.log
 
 # Android Studio generated files and folders
-captures/
 .externalNativeBuild/
 .cxx/
 *.apk
@@ -42,6 +41,5 @@ google-services.json
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
-/captures
 .externalNativeBuild
 .cxx

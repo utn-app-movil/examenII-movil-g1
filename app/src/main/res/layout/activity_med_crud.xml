@@ -26,6 +26,9 @@
         <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
         <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
 
+        <Button android:id="@+id/med_btnMedications" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Seleccionar medicamentos" />
+        <TextView android:id="@+id/med_txtMedications" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="Ningún medicamento seleccionado" />
+
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Presion Arterial (ej. 120/80):" android:layout_marginTop="8dp"/>
         <EditText android:id="@+id/txtBP" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="120/80" />
 
