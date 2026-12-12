@@ -55,7 +55,12 @@ class ExchListActivity : AppCompatActivity(), OnItemClickListener {
         })
 
         lifecycleScope.launch {
-            viewModel.itemsFlow.collectLatest { list ->
+            viewModel.syncCatalog()
+            viewModel.loadRemoteExchanges()
+        }
+
+        lifecycleScope.launch {
+            viewModel.remoteItems.collectLatest { list ->
                 allItems = list
                 filterList(txtSearch.text.toString())
             }
@@ -65,8 +70,8 @@ class ExchListActivity : AppCompatActivity(), OnItemClickListener {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
-            viewModel.syncList()
+            viewModel.syncCatalog()
+            viewModel.loadRemoteExchanges()
         }
     }
 

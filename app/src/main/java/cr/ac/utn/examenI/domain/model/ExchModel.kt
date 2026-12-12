@@ -6,7 +6,7 @@ data class ExchModel(
     override val name: String = "",
     override val firstName: String = "",
     override val lastName: String = "",
-    override val phone: Int = 0,
+    val phoneStr: String = "",
     override val email: String = "",
     override val address: String = "",
     val exchangeRate: Double = 0.0,
@@ -16,7 +16,7 @@ data class ExchModel(
     val totalAmountToPay: Double = 0.0,
     val exchangeDateTime: String = "",
     val createdBy: String = ""
-) : Person(id, name, firstName, lastName, phone, email, address) {
+) : Person(id, name, firstName, lastName, phoneStr.toIntOrNull() ?: 0, email, address) {
     override val fullName: String
         get() = "$name $firstName $lastName - Cambio: $currencyType \$$amountToExchange".trim()
 }
