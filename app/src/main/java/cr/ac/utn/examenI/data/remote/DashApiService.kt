@@ -7,13 +7,18 @@ import retrofit2.http.*
 
 interface DashApiService {
 
+    @GET("api/dashboard/catalog")
     suspend fun getCatalog(): Response<ApiResponse<DashCatalogDto>>
 
+    @GET("api/dashboard")
     suspend fun getAll(): Response<ApiResponse<List<DashEntity>>>
 
-    suspend fun create( item: DashEntity): Response<ApiResponse<DashEntity>>
+    @POST("api/dashboard")
+    suspend fun create(@Body item: DashEntity): Response<ApiResponse<DashEntity>>
 
-    suspend fun update( id: String,  item: DashEntity): Response<ApiResponse<DashEntity>>
+    @PUT("api/dashboard/{id}")
+    suspend fun update(@Path("id") id: String, @Body item: DashEntity): Response<ApiResponse<DashEntity>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @DELETE("api/dashboard/{id}")
+    suspend fun delete(@Path("id") id: String): Response<ApiResponse<Unit>>
 }

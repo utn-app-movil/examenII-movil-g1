@@ -11,10 +11,25 @@ class DashRepository(private val dao: DashDao, private val catalogDao: MasterCat
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.contributionTypes?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "DASH_CATALOG", description = it) })
-                return list
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                val types = data.contributionTypes?.map { it.name } ?: emptyList()
+                val years = data.fiscalYears ?: emptyList()
+
+                catalogDao.clearCategory("DASH_CATALOG")
+                catalogDao.clearCategory("DASH_FISCAL_YEAR")
+                catalogDao.upsertAll(types.map {
+                    MasterCatalogEntity(code = it, category = "DASH_CATALOG", description = it)
+                })
+                catalogDao.upsertAll(years.map {
+                    MasterCatalogEntity(
+                        code = "FY_${it.year}",
+                        category = "DASH_FISCAL_YEAR",
+                        description = it.year.toString(),
+                        numericValue = if (it.active) 1.0 else 0.0
+                    )
+                })
+                return types
             }
         } catch (e: Exception) { e.printStackTrace() }
         return catalogDao.getByCategory("DASH_CATALOG").map { it.code }
@@ -22,7 +37,14 @@ class DashRepository(private val dao: DashDao, private val catalogDao: MasterCat
     override suspend fun syncList() {
         try {
             val response = api.getAll()
-            if (response.isSuccessful && response.body()?.data != null) dao.upsertAll(response.body()!!.data!!)
+            if (response.isSuccessful && response.body()?.data != null) {
+                val remoteItems = response.body()!!.data!!
+                for (item in remoteItems) {
+                    if (dao.getById(item.recordId) == null && dao.getById(item.id) == null) {
+                        dao.upsert(item)
+                    }
+                }
+            }
         } catch (e: Exception) { e.printStackTrace() }
     }
     override suspend fun save(item: DashEntity, isNew: Boolean): Boolean {
@@ -31,7 +53,11 @@ class DashRepository(private val dao: DashDao, private val catalogDao: MasterCat
             val updated = res.body()?.data ?: item
             dao.upsert(updated)
             return true
-        } catch (e: Exception) { e.printStackTrace(); dao.upsert(item); return true }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dao.upsert(item)
+            return true
+        }
     }
     override suspend fun delete(id: String): Boolean {
         try { api.delete(id) } catch (e: Exception) { e.printStackTrace() }

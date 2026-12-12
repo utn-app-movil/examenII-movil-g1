@@ -11,7 +11,7 @@ data class DashEntity(
     val name: String = "",
     val firstName: String = "",
     val lastName: String = "",
-    val phone: Int = 0,
+    val phone: String = "",
     val email: String = "",
     val address: String = "",
     val contributionsTotal: Double = 0.0,
@@ -20,32 +20,32 @@ data class DashEntity(
     val createdBy: String = ""
 ) {
     fun toDomain() = DashModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
-        name = name ?: "",
-        firstName = firstName ?: "",
-        lastName = lastName ?: "",
-        phone = phone ?: 0,
-        email = email ?: "",
-        address = address ?: "",
-        contributionsTotal = contributionsTotal ?: 0.0,
-        month = month ?: 1,
-        year = year ?: 2025,
-        createdBy = createdBy ?: ""
+        recordId = recordId,
+        id = id,
+        name = name,
+        firstName = firstName,
+        lastName = lastName,
+        phone = phone.toIntOrNull() ?: 0,
+        email = email,
+        address = address,
+        contributionsTotal = contributionsTotal,
+        month = month,
+        year = year,
+        createdBy = createdBy
     )
 }
 
 fun DashModel.toEntity() = DashEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
-    id = id ?: "",
-    name = name ?: "",
-    firstName = firstName ?: "",
-    lastName = lastName ?: "",
-    phone = phone,
-    email = email ?: "",
-    address = address ?: "",
+    recordId = recordId,
+    id = id,
+    name = name,
+    firstName = firstName,
+    lastName = lastName,
+    phone = if (phone > 0) phone.toString() else "",
+    email = email,
+    address = address,
     contributionsTotal = contributionsTotal,
     month = month,
     year = year,
-    createdBy = createdBy ?: ""
+    createdBy = createdBy
 )
