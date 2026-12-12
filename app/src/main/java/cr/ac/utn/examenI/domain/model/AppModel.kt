@@ -6,14 +6,14 @@ data class AppModel(
     override val name: String = "",
     override val firstName: String = "",
     override val lastName: String = "",
-    override val phone: Int = 0,
+    val contactPhone: String = "",
     override val email: String = "",
     override val address: String = "",
     val doctorName: String = "",
     val specialty: String = "",
     val appointmentDateTime: String = "",
     val createdBy: String = ""
-) : Person(id, name, firstName, lastName, phone, email, address) {
+) : Person(id, name, firstName, lastName, contactPhone.toIntOrNull() ?: 0, email, address) {
     override val fullName: String
         get() = "$name $firstName $lastName - Doctor: $doctorName ($specialty)".trim()
 }
