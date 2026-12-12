@@ -7,13 +7,18 @@ import retrofit2.http.*
 
 interface NotifApiService {
 
+    @GET("api/notifications/catalog")
     suspend fun getCatalog(): Response<ApiResponse<NotifCatalogDto>>
 
+    @GET("api/notifications")
     suspend fun getAll(): Response<ApiResponse<List<NotifEntity>>>
 
-    suspend fun create( item: NotifEntity): Response<ApiResponse<NotifEntity>>
+    @POST("api/notifications")
+    suspend fun create(@Body item: NotifEntity): Response<ApiResponse<NotifEntity>>
 
-    suspend fun update( id: String,  item: NotifEntity): Response<ApiResponse<NotifEntity>>
+    @PUT("api/notifications/{id}")
+    suspend fun update(@Path("id") id: String, @Body item: NotifEntity): Response<ApiResponse<NotifEntity>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @DELETE("api/notifications/{id}")
+    suspend fun delete(@Path("id") id: String): Response<ApiResponse<Unit>>
 }
