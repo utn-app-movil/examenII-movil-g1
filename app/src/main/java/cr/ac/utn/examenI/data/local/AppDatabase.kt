@@ -4,11 +4,16 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
         UserSessionEntity::class,
         MasterCatalogEntity::class,
+        PayPositionEntity::class,
+        PayDeductionEntity::class,
+        CurrencyRateEntity::class,
         ProvinceEntity::class,
         CantonEntity::class,
         DistrictEntity::class,
@@ -40,13 +45,14 @@ import androidx.room.RoomDatabase
         VehEntity::class,
         WatEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun userSessionDao(): UserSessionDao
     abstract fun masterCatalogDao(): MasterCatalogDao
+    abstract fun payCatalogDao(): PayCatalogDao
     abstract fun territoryDao(): TerritoryDao
 
     abstract fun appDao(): AppDao
@@ -81,6 +87,14 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        private val PAY_MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `tbl_puestos` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `overtimeRate` REAL NOT NULL, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `tbl_porcentajes_ley` (`code` TEXT NOT NULL, `name` TEXT NOT NULL, `percentage` REAL NOT NULL, `active` INTEGER NOT NULL, PRIMARY KEY(`code`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `tbl_tasas_cambio` (`code` TEXT NOT NULL, `name` TEXT NOT NULL, `rate` REAL NOT NULL, PRIMARY KEY(`code`))")
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -88,6 +102,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "examen_database"
                 )
+                    .addMigrations(PAY_MIGRATION_2_3)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

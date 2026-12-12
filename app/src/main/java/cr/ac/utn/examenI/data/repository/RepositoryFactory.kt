@@ -50,7 +50,7 @@ object RepositoryFactory {
         NotifRepository(getDb(context).notifDao(), getDb(context).masterCatalogDao(), ApiClient.createService(NotifApiService::class.java))
 
     fun getPayRepository(context: Context): IBaseRepository<PayEntity> =
-        PayRepository(getDb(context).payDao(), getDb(context).masterCatalogDao(), ApiClient.createService(PayApiService::class.java))
+        PayRepository(getDb(context).payDao(), getDb(context).payCatalogDao(), ApiClient.createService(PayApiService::class.java))
 
     fun getPayenRepository(context: Context): IBaseRepository<PayenEntity> =
         PayenRepository(getDb(context).payenDao(), getDb(context).masterCatalogDao(), ApiClient.createService(PayenApiService::class.java))
