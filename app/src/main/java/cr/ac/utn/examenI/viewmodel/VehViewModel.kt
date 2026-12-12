@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.map
 
 class VehViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<VehModel> {
     private val database = AppDatabase.getInstance(application)
-    private val repository = VehRepository(database.vehDao(), database.masterCatalogDao(), ApiClient.createService(VehApiService::class.java))
+    private val repository = VehRepository(database.vehDao(), database.vehCatalogDao(), ApiClient.createService(VehApiService::class.java))
 
     override val itemsFlow: Flow<List<VehModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
 

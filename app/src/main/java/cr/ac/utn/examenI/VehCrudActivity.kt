@@ -41,6 +41,7 @@ class VehCrudActivity : AppCompatActivity() {
     private var currentId: String? = null
     private var brands = listOf<String>()
     private var vehicleTypes = listOf<String>()
+    private var isSaving = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -196,6 +197,8 @@ class VehCrudActivity : AppCompatActivity() {
             chargeDate = util.formatDateTime(chargeDateTime)
         )
 
+        if (isSaving) return
+        isSaving = true
         lifecycleScope.launch {
             viewModel.saveRecord(model, currentId.isNullOrEmpty())
                 .onSuccess {
@@ -203,6 +206,7 @@ class VehCrudActivity : AppCompatActivity() {
                     finish()
                 }
                 .onFailure { error ->
+                    isSaving = false
                     showMessage(error.message ?: getString(R.string.TextSaveError))
                 }
         }
