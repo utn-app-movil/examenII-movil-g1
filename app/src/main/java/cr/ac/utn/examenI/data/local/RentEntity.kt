@@ -2,65 +2,115 @@ package cr.ac.utn.examenI.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import cr.ac.utn.examenI.domain.model.RentModel
 
 @Entity(tableName = "tbl_rentals")
 data class RentEntity(
-    @PrimaryKey val recordId: String = "",
+    @PrimaryKey
+    @SerializedName("recordId")
+    val recordId: String = "",
+
+    @SerializedName("id")
     val id: String = "",
-    val name: String = "",
+
+    @SerializedName("tenantName")
+    val tenantName: String = "",
+
+    @SerializedName("firstName")
     val firstName: String = "",
+
+    @SerializedName("lastName")
     val lastName: String = "",
-    val phone: Int = 0,
+
+    @SerializedName("phone")
+    val phone: String = "",
+
+    @SerializedName("email")
     val email: String = "",
+
+    @SerializedName("address")
     val address: String = "",
-    val propertyAddress: String = "",
+
+    @SerializedName("province")
     val province: String = "",
+
+    @SerializedName("canton")
     val canton: String = "",
+
+    @SerializedName("district")
     val district: String = "",
+
+    @SerializedName("propertyCode")
+    val propertyCode: String = "",
+
+    @SerializedName("monthlyRent")
     val monthlyRent: Double = 0.0,
+
+    @SerializedName("deposit")
     val deposit: Double = 0.0,
-    val contractMonths: Int = 0,
+
+    @SerializedName("startDate")
     val startDate: String = "",
-    val createdBy: String = ""
+
+    @SerializedName("endDate")
+    val endDate: String = "",
+
+    @SerializedName("createdBy")
+    val createdBy: String = "",
+
+    @SerializedName("createdAt")
+    val createdAt: String? = null,
+
+    @SerializedName("updatedBy")
+    val updatedBy: String? = null,
+
+    @SerializedName("updatedAt")
+    val updatedAt: String? = null
 ) {
     fun toDomain() = RentModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
-        name = name ?: "",
-        firstName = firstName ?: "",
-        lastName = lastName ?: "",
-        phone = phone ?: 0,
-        email = email ?: "",
-        address = address ?: "",
-        propertyAddress = propertyAddress ?: "",
-        province = province ?: "",
-        canton = canton ?: "",
-        district = district ?: "",
-        monthlyRent = monthlyRent ?: 0.0,
-        deposit = deposit ?: 0.0,
-        contractMonths = contractMonths ?: 0,
-        startDate = startDate ?: "",
-        createdBy = createdBy ?: ""
+        recordId = recordId,
+        id = id,
+        name = tenantName,
+        firstName = firstName,
+        lastName = lastName,
+        phone = phone.filter { it.isDigit() }.toIntOrNull() ?: 0,
+        email = email,
+        address = address,
+        propertyCode = propertyCode,
+        province = province,
+        canton = canton,
+        district = district,
+        monthlyRent = monthlyRent,
+        deposit = deposit,
+        startDate = startDate,
+        endDate = endDate,
+        createdBy = createdBy,
+        createdAt = createdAt,
+        updatedBy = updatedBy,
+        updatedAt = updatedAt
     )
 }
 
 fun RentModel.toEntity() = RentEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
-    id = id ?: "",
-    name = name ?: "",
-    firstName = firstName ?: "",
-    lastName = lastName ?: "",
-    phone = phone,
-    email = email ?: "",
-    address = address ?: "",
-    propertyAddress = propertyAddress ?: "",
-    province = province ?: "",
-    canton = canton ?: "",
-    district = district ?: "",
+    recordId = recordId,
+    id = id,
+    tenantName = name,
+    firstName = firstName,
+    lastName = lastName,
+    phone = if (phone > 0) phone.toString() else "",
+    email = email,
+    address = address,
+    province = province,
+    canton = canton,
+    district = district,
+    propertyCode = propertyCode,
     monthlyRent = monthlyRent,
     deposit = deposit,
-    contractMonths = contractMonths,
-    startDate = startDate ?: "",
-    createdBy = createdBy ?: ""
+    startDate = startDate,
+    endDate = endDate,
+    createdBy = createdBy,
+    createdAt = createdAt,
+    updatedBy = updatedBy,
+    updatedAt = updatedAt
 )
