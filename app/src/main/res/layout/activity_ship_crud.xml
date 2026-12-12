@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/ship_crud_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp">
 
     <LinearLayout
+        android:id="@+id/ship_crud_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/ship_txtTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/ship_title"
@@ -18,28 +20,108 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Registrador" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <EditText
+            android:id="@+id/ship_txtId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Cédula / ID Registrador" />
 
-        <EditText android:id="@+id/txtContainerNum" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Numero Contenedor (Unico Alfanumerico)" />
+        <EditText
+            android:id="@+id/ship_txtName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nombre" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tipo Contenedor:" android:layout_marginTop="8dp"/>
-        <Spinner android:id="@+id/spnContainerType" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText
+            android:id="@+id/ship_txtFirstName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Primer Apellido" />
 
-        <EditText android:id="@+id/txtTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Temperatura (C)" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/txtWeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Peso (kg)" android:inputType="numberDecimal" />
+        <EditText
+            android:id="@+id/ship_txtLastName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Segundo Apellido" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Producto:" android:layout_marginTop="8dp"/>
-        <Spinner android:id="@+id/spnProduct" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText
+            android:id="@+id/ship_txtPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Teléfono"
+            android:inputType="number" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha y Hora (&lt;= ahora):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-15 10:00" />
+        <EditText
+            android:id="@+id/ship_txtEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Email"
+            android:inputType="textEmailAddress" />
 
+        <EditText
+            android:id="@+id/ship_txtAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Dirección" />
+
+        <EditText
+            android:id="@+id/ship_txtContainerNum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Número Contenedor (Único Alfanumérico)"
+            android:inputType="textCapCharacters" />
+
+        <TextView
+            android:id="@+id/ship_lblContainerType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tipo Contenedor:"
+            android:layout_marginTop="8dp" />
+
+        <Spinner
+            android:id="@+id/ship_spnContainerType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <EditText
+            android:id="@+id/ship_txtTemp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Temperatura (C)"
+            android:inputType="numberDecimal|numberSigned" />
+
+        <EditText
+            android:id="@+id/ship_txtWeight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Peso (kg)"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:id="@+id/ship_lblProduct"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Producto:"
+            android:layout_marginTop="8dp" />
+
+        <Spinner
+            android:id="@+id/ship_spnProduct"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/ship_lblDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Fecha y Hora (&lt;= ahora):"
+            android:layout_marginTop="8dp" />
+
+        <EditText
+            android:id="@+id/ship_txtDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="yyyy-MM-dd HH:mm" />
 
     </LinearLayout>
+
 </ScrollView>

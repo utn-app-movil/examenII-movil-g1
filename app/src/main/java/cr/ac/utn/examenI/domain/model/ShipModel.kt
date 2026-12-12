@@ -9,16 +9,16 @@ data class ShipModel(
     override val phone: Int = 0,
     override val email: String = "",
     override val address: String = "",
-    val trackingNumber: String = "",
-    val province: String = "",
-    val canton: String = "",
-    val district: String = "",
-    val weightKg: Double = 0.0,
-    val shippingCost: Double = 0.0,
-    val status: String = "",
-    val estimatedDelivery: String = "",
+    val containerNum: String = "",
+    val containerType: String = "",
+    val temp: Double = 0.0,
+    val weight: Double = 0.0,
+    val product: String = "",
+    val dateTime: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
+
     override val fullName: String
-        get() = "Envío #$trackingNumber - $status ($province)".trim()
+        get() = "$containerNum - $containerType ($product)".trim()
 }
+
