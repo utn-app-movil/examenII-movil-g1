@@ -15,27 +15,27 @@ Este documento reúne las evidencias de funcionamiento y pruebas realizadas en e
 
 ### 2.1 Inicio de sesión
 
-![Pantalla de inicio de sesión](evidencias/01-login.png)
+![Pantalla de inicio de sesión](evidencias/01-login.png.png)
 
 La aplicación presenta la pantalla de inicio de sesión para ingresar con las credenciales proporcionadas para el examen.
 
-![Inicio de sesión exitoso](evidencias/02-loginExitoso.png)
+![Inicio de sesión exitoso](evidencias/02-loginExitoso.png.png)
 
 Se muestra el acceso exitoso y el menú principal de la aplicación.
 
 ### 2.2 Formulario y catálogos
 
-![Formulario de citas](evidencias/03-formulario.png)
+![Formulario de citas](evidencias/03-formulario.png.png)
 
 Se muestra el formulario para registrar una cita con la información del paciente y los datos requeridos.
 
-![Catálogos de especialidades y médicos](evidencias/04-catalogos.png)
+![Catálogos de especialidades y médicos](evidencias/04-catalogos.png.png)
 
 Se evidencia la selección de especialidades y médicos mediante listas desplegables.
 
 ### 2.3 Listado de citas
 
-![Listado de citas](evidencias/05-listado-citas.png)
+![Listado de citas](evidencias/05-listado-citas.png.png)
 
 Se muestra el listado de citas registradas en la aplicación.
 
@@ -43,7 +43,7 @@ Se muestra el listado de citas registradas en la aplicación.
 
 ### 3.1 Validación de citas duplicadas
 
-![Validación de citas duplicadas](evidencias/06-validacion-duplicados.png)
+![Validación de citas duplicadas](evidencias/06-validacion-duplicados.png.png)
 
 **Situación observada:** durante las pruebas se intentó registrar más de una cita para un mismo paciente. Inicialmente se interpretó que el sistema debía impedir cualquier segunda cita del paciente.
 
@@ -53,7 +53,7 @@ Se muestra el listado de citas registradas en la aplicación.
 
 ### 3.2 Validación de fecha y hora
 
-![Validación de fecha y hora](evidencias/07-validacion-fecha.png)
+![Validación de fecha y hora](evidencias/07-validacion-fecha.png.png)
 
 **Situación observada:** se realizó una prueba ingresando una fecha y hora que no cumplían la condición requerida.
 
@@ -65,13 +65,13 @@ Se muestra el listado de citas registradas en la aplicación.
 
 ### 4.1 Consulta de catálogos – GET
 
-![Respuesta GET de catálogos](evidencias/09-endpoints-get.png)
+![Respuesta GET de catálogos](evidencias/09-endpoints-get.png.png)
 
 Se verificó la solicitud GET al endpoint de catálogos. La respuesta observada fue **HTTP 200**, con información de especialidades y médicos.
 
 ### 4.2 Eliminación de citas – DELETE
 
-![Respuesta DELETE](evidencias/08-endpoints-delete.png)
+![Respuesta DELETE](evidencias/08-endpoints-delete.png.png)
 
 Se verificó la solicitud DELETE para eliminar una cita. La respuesta observada fue **HTTP 200** y el mensaje de respuesta indica: *“Cita eliminada correctamente”*.
 
