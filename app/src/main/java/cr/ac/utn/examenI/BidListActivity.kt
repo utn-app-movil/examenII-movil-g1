@@ -5,12 +5,15 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cr.ac.utn.examenI.domain.model.BidModel
@@ -55,9 +58,11 @@ class BidListActivity : AppCompatActivity(), OnItemClickListener {
         })
 
         lifecycleScope.launch {
-            viewModel.itemsFlow.collectLatest { list ->
-                allItems = list
-                filterList(txtSearch.text.toString())
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.itemsFlow.collectLatest { list ->
+                    allItems = list
+                    filterList(txtSearch.text.toString())
+                }
             }
         }
     }
@@ -66,7 +71,11 @@ class BidListActivity : AppCompatActivity(), OnItemClickListener {
         super.onResume()
         lifecycleScope.launch {
             viewModel.fetchCatalog()
-            viewModel.syncList()
+            try {
+                viewModel.syncList()
+            } catch (e: Exception) {
+                Toast.makeText(this@BidListActivity, R.string.bid_error_load, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -84,6 +93,7 @@ class BidListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, BidCrudActivity::class.java, EXTRA_ID, obj.id)
+        val key = (obj as? BidModel)?.recordId?.ifEmpty { obj.id } ?: obj.id
+        util.openActivity(this, BidCrudActivity::class.java, EXTRA_ID, key)
     }
 }

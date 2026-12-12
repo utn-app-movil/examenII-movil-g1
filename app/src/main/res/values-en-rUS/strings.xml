@@ -51,4 +51,6 @@
     <string name="recy_title">Recycling</string>
     <string name="template_title">Template</string>
     <string name="text_add_new">Add New</string>
+    <string name="bid_hint_id">ID number</string>
+    <string name="bid_hint_name">Bidder name</string>
 </resources>

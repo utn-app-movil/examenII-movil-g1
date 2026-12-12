@@ -11,7 +11,7 @@ object RepositoryFactory {
         AppRepository(getDb(context).appDao(), getDb(context).masterCatalogDao(), ApiClient.createService(AppApiService::class.java))
 
     fun getBidRepository(context: Context): IBaseRepository<BidEntity> =
-        BidRepository(getDb(context).bidDao(), getDb(context).masterCatalogDao(), ApiClient.createService(BidApiService::class.java))
+        BidRepository(getDb(context).masterCatalogDao(), ApiClient.createService(BidApiService::class.java))
 
     fun getCliRepository(context: Context): IBaseRepository<CliEntity> =
         CliRepository(getDb(context).cliDao(), getDb(context).masterCatalogDao(), ApiClient.createService(CliApiService::class.java))
