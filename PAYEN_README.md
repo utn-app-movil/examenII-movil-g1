@@ -35,4 +35,9 @@ Validations verified in the app:
 - Premium greater than coverage -> "Premium must be lower than coverage."
 
 Screenshots are attached in the pull request description.
-<img width="660" height="1422" alt="3-list-after-delete" src="https://github.com/user-attachments/assets/90b244a1-1fc6-4641-9d09-5770650cd2f6" />
+<img width="672" height="1437" alt="1-list-with-policy-created" src="https://github.com/user-attachments/assets/dce8f531-9567-4f84-bf09-95de6c9b048c" />
+<img width="672" height="1461" alt="2-validation-premium-lower-than-coverage" src="https://github.com/user-attachments/assets/42f0efa8-ac02-4951-8c79-c43a5bed5a7e" />
+<img width="660" height="1422" alt="3-list-after-delete" src="https://github.com/user-attachments/assets/cd360478-e303-4512-924d-efd25a03e18c" />
+
+
+
