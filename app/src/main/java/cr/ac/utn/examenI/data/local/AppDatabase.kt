@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -17,6 +19,8 @@ import androidx.room.RoomDatabase
         CliEntity::class,
         DashEntity::class,
         EnsEntity::class,
+        EnsCompanyEntity::class,
+        EnsInsuranceTypeEntity::class,
         EveEntity::class,
         ExchEntity::class,
         FliEntity::class,
@@ -40,7 +44,7 @@ import androidx.room.RoomDatabase
         VehEntity::class,
         WatEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -54,6 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun cliDao(): CliDao
     abstract fun dashDao(): DashDao
     abstract fun ensDao(): EnsDao
+    abstract fun ensCatalogDao(): EnsCatalogDao
     abstract fun eveDao(): EveDao
     abstract fun exchDao(): ExchDao
     abstract fun fliDao(): FliDao
@@ -78,8 +83,33 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun watDao(): WatDao
 
     companion object {
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS tbl_empresas_aseguradoras (
+                        code TEXT NOT NULL PRIMARY KEY,
+                        name TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS tbl_tipos_seguro (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        name TEXT NOT NULL,
+                        minPremium REAL NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -88,8 +118,10 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "examen_database"
                 )
+                    .addMigrations(MIGRATION_2_3)
                     .fallbackToDestructiveMigration()
                     .build()
+
                 INSTANCE = instance
                 instance
             }

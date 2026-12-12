@@ -2,19 +2,28 @@ package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
 import cr.ac.utn.examenI.data.remote.*
-import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 import com.google.gson.JsonParser
 
-class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatalogDao, private val api: EnsApiService) : IBaseRepository<EnsEntity> {
+class EnsRepository(
+    private val dao: EnsDao,
+    private val catalogDao: EnsCatalogDao,
+    private val api: EnsApiService
+) : IBaseRepository<EnsEntity> {
 
     var errorMessage: String = ""
         private set
 
-    override fun getAllFlow(): Flow<List<EnsEntity>> = dao.getAllFlow()
-    override suspend fun getById(id: String): EnsEntity? = dao.getById(id)
+    override fun getAllFlow(): Flow<List<EnsEntity>> =
+        dao.getAllFlow()
+
+    override suspend fun getById(id: String): EnsEntity? =
+        dao.getById(id)
+
     override suspend fun fetchCatalog(): List<String> {
+
         try {
+
             val response = api.getCatalog()
             val catalog = response.body()?.data
 
@@ -23,20 +32,18 @@ class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatal
                 val companies = catalog.companies ?: emptyList()
                 val insuranceTypes = catalog.insuranceTypes ?: emptyList()
 
-                catalogDao.upsertAll(companies.map {
-                    MasterCatalogEntity(
-                        code = "ENS_COMPANY_${it.code}",
-                        category = "ENS_COMPANIES",
-                        description = it.name
+                catalogDao.upsertCompanies(companies.map {
+                    EnsCompanyEntity(
+                        code = it.code,
+                        name = it.name
                     )
                 })
 
-                catalogDao.upsertAll(insuranceTypes.map {
-                    MasterCatalogEntity(
-                        code = "ENS_TYPE_${it.id}",
-                        category = "ENS_INSURANCE_TYPES",
-                        description = it.name,
-                        numericValue = it.minPremium
+                catalogDao.upsertInsuranceTypes(insuranceTypes.map {
+                    EnsInsuranceTypeEntity(
+                        id = it.id,
+                        name = it.name,
+                        minPremium = it.minPremium
                     )
                 })
             }
@@ -49,19 +56,23 @@ class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatal
     }
 
     suspend fun getCompanies(): List<String> {
-        return catalogDao.getByCategory("ENS_COMPANIES")
-            .map { it.description }
+        return catalogDao.getCompanies().map { it.name }
     }
 
     suspend fun getInsuranceTypes(): List<String> {
-        return catalogDao.getByCategory("ENS_INSURANCE_TYPES")
-            .map { it.description }
+        return catalogDao.getInsuranceTypes().map { it.name }
     }
 
     override suspend fun syncList() {
+
         try {
+
             val response = api.getAll()
-            if (response.isSuccessful && response.body()?.data != null) dao.upsertAll(response.body()!!.data!!)
+
+            if (response.isSuccessful && response.body()?.data != null) {
+                dao.upsertAll(response.body()!!.data!!)
+            }
+
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -109,17 +120,20 @@ class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatal
             val error = res.errorBody()?.string()
 
             if (!error.isNullOrBlank()) {
+
                 val json = JsonParser.parseString(error).asJsonObject
                 val responseCode = json.get("responseCode")?.asString
                 val message = json.get("message")?.asString
 
                 errorMessage = when (responseCode) {
+
                     "POLICY_NUMBER_DUPLICATE" ->
                         message ?: "Número de póliza duplicado."
 
                     else ->
                         message ?: "Error al guardar la póliza."
                 }
+
             } else {
                 errorMessage = "Error al guardar la póliza."
             }
@@ -127,6 +141,7 @@ class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatal
             return false
 
         } catch (e: Exception) {
+
             e.printStackTrace()
             errorMessage = "No se pudo guardar la póliza."
             return false
@@ -134,7 +149,9 @@ class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatal
     }
 
     override suspend fun delete(id: String): Boolean {
+
         try {
+
             val response = api.delete(id)
 
             if (response.isSuccessful) {
@@ -150,6 +167,3 @@ class EnsRepository(private val dao: EnsDao, private val catalogDao: MasterCatal
         }
     }
 }
-
-
-

@@ -20,7 +20,11 @@ object RepositoryFactory {
         DashRepository(getDb(context).dashDao(), getDb(context).masterCatalogDao(), ApiClient.createService(DashApiService::class.java))
 
     fun getEnsRepository(context: Context): IBaseRepository<EnsEntity> =
-        EnsRepository(getDb(context).ensDao(), getDb(context).masterCatalogDao(), ApiClient.createService(EnsApiService::class.java))
+        EnsRepository(
+            getDb(context).ensDao(),
+            getDb(context).ensCatalogDao(),
+            ApiClient.createService(EnsApiService::class.java)
+        )
 
     fun getEveRepository(context: Context): IBaseRepository<EveEntity> =
         EveRepository(getDb(context).eveDao(), getDb(context).masterCatalogDao(), ApiClient.createService(EveApiService::class.java))
