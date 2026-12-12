@@ -13,10 +13,9 @@ data class TrainModel(
     val instructor: String = "",
     val hours: Int = 0,
     val grade: Double = 0.0,
-    val status: String = "",
-    val completionDate: String = "",
+    val approved: Boolean = false,
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "$name $firstName - Curso: $courseName ($status)".trim()
+        get() = "$name $firstName $lastName - $courseName".trim()
 }

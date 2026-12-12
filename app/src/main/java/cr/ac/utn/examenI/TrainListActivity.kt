@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 class TrainListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var rvList: RecyclerView
     private lateinit var txtSearch: EditText
-    private val viewModel: TrainViewModel by viewModels()
+    private val viewModel: TrainViewModel by viewModels {
+        TrainViewModel.Factory(application) }
 
     private var allItems = emptyList<TrainModel>()
 
@@ -38,11 +39,11 @@ class TrainListActivity : AppCompatActivity(), OnItemClickListener {
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
+        rvList = findViewById(R.id.train_rvList)
         rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
+        txtSearch = findViewById(R.id.train_txtSearch)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<Button>(R.id.train_btnAdd).setOnClickListener {
             util.openActivity(this, TrainCrudActivity::class.java)
         }
 
@@ -84,6 +85,7 @@ class TrainListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, TrainCrudActivity::class.java, EXTRA_ID, obj.id)
+        val item = obj as TrainModel
+        util.openActivity(this, TrainCrudActivity::class.java, EXTRA_ID, item.recordId)
     }
 }

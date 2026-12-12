@@ -15,21 +15,21 @@
         android:paddingBottom="8dp" />
 
     <Button
-        android:id="@+id/btnAdd"
+        android:id="@+id/train_btnAdd"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/text_add_new" />
 
     <EditText
-        android:id="@+id/txtSearch"
+        android:id="@+id/train_txtSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Buscar..."
+        android:hint="@string/train_hint_search"
         android:inputType="text"
         android:layout_marginTop="8dp" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvList"
+        android:id="@+id/train_rvList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

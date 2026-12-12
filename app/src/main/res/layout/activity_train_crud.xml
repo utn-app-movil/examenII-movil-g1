@@ -18,23 +18,21 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Participante" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <EditText android:id="@+id/train_txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_id" android:inputType="number" android:maxLength="12" />
+        <EditText android:id="@+id/train_txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_name" android:inputType="textPersonName" />
+        <EditText android:id="@+id/train_txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_first_name" android:inputType="textPersonName" />
+        <EditText android:id="@+id/train_txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_last_name" android:inputType="textPersonName" />
+        <EditText android:id="@+id/train_txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_phone" android:inputType="phone" android:maxLength="8" />
+        <EditText android:id="@+id/train_txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/train_txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_address" android:inputType="textPostalAddress" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cursos:" android:layout_marginTop="8dp"/>
-        <CheckBox android:id="@+id/chkKotlin" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kotlin" />
-        <CheckBox android:id="@+id/chkAndroid" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Android Studio" />
-        <CheckBox android:id="@+id/chkGit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Git" />
-        <CheckBox android:id="@+id/chkScrum" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Scrum" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/train_label_course" android:layout_marginTop="8dp" />
+        <Spinner android:id="@+id/train_spnCourseName" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Capacitacion (&gt;= ahora):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-10-15 09:00" />
-
+        <EditText android:id="@+id/train_txtInstructor" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_instructor" android:inputType="textPersonName" />
+        <EditText android:id="@+id/train_txtHours" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_hours" android:inputType="number" android:enabled="false" />
+        <EditText android:id="@+id/train_txtGrade" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/train_hint_grade" android:inputType="numberDecimal" />
+        <CheckBox android:id="@+id/train_chkApproved" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/train_label_approved" android:enabled="false" />
 
     </LinearLayout>
 </ScrollView>

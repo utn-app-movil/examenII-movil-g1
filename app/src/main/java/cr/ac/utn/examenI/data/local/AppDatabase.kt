@@ -36,11 +36,13 @@ import androidx.room.RoomDatabase
         ShipEntity::class,
         SinEntity::class,
         TrainEntity::class,
+        CourseEntity::class,
+        MinimumGradeEntity::class,
         VacEntity::class,
         VehEntity::class,
         WatEntity::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -73,6 +75,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun shipDao(): ShipDao
     abstract fun sinDao(): SinDao
     abstract fun trainDao(): TrainDao
+    abstract fun trainCatalogDao(): TrainCatalogDao
     abstract fun vacDao(): VacDao
     abstract fun vehDao(): VehDao
     abstract fun watDao(): WatDao
