@@ -13,6 +13,9 @@ interface CliDao {
     @Query("SELECT * FROM tbl_clients WHERE recordId = :recordId OR id = :recordId LIMIT 1")
     suspend fun getById(recordId: String): CliEntity?
 
+    @Query("SELECT * FROM tbl_clients WHERE corporateId = :corporateId LIMIT 1")
+    suspend fun getByCorporateId(corporateId: String): CliEntity?
+
     @Upsert
     suspend fun upsert(entity: CliEntity)
 
@@ -21,4 +24,7 @@ interface CliDao {
 
     @Query("DELETE FROM tbl_clients WHERE recordId = :recordId OR id = :recordId")
     suspend fun deleteById(recordId: String)
+
+    @Query("DELETE FROM tbl_clients")
+    suspend fun deleteAll()
 }

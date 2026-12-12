@@ -11,6 +11,7 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/cli_tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/cli_title"
@@ -18,26 +19,124 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Contacto" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion Detallada" />
+        <EditText
+            android:id="@+id/txtId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Cedula / ID (9-12 digitos)"
+            android:inputType="number"
+            android:maxLength="12" />
 
-        <EditText android:id="@+id/txtCompanyName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Empresa" />
-        <EditText android:id="@+id/txtCorporateId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula Juridica (Unica)" />
-        <EditText android:id="@+id/txtProvince" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Provincia" />
-        <EditText android:id="@+id/txtCanton" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Canton" />
-        <EditText android:id="@+id/txtDistrict" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Distrito" />
+        <EditText
+            android:id="@+id/txtName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nombre Contacto"
+            android:inputType="textPersonName" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Servicios:" android:layout_marginTop="8dp"/>
-        <CheckBox android:id="@+id/chkConsulting" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Consultoria" />
-        <CheckBox android:id="@+id/chkSupport" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Soporte" />
-        <CheckBox android:id="@+id/chkDev" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Desarrollo" />
-        <CheckBox android:id="@+id/chkMaint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mantenimiento" />
+        <EditText
+            android:id="@+id/txtFirstName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Primer Apellido"
+            android:inputType="textPersonName" />
 
+        <EditText
+            android:id="@+id/txtLastName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Segundo Apellido"
+            android:inputType="textPersonName" />
+
+        <EditText
+            android:id="@+id/txtPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Telefono (8 digitos)"
+            android:inputType="number"
+            android:maxLength="8" />
+
+        <EditText
+            android:id="@+id/txtEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Email"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/txtAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Direccion Detallada"
+            android:inputType="textPostalAddress" />
+
+        <EditText
+            android:id="@+id/txtCompanyName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nombre Empresa"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/txtCorporateId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Cedula Juridica (10 digitos)"
+            android:inputType="number"
+            android:maxLength="10" />
+
+        <TextView
+            android:id="@+id/cli_tvProvinceLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Provincia:"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnProvince"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/cli_tvCantonLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Canton:"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnCanton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/cli_tvDistrictLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Distrito:"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnDistrict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/cli_tvServicesLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Servicios Contratados:"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/cli_llServices"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
     </LinearLayout>
 </ScrollView>
