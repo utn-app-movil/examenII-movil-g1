@@ -12,6 +12,49 @@ class MedRepository(private val dao: MedDao, private val catalogDao: MasterCatal
         return response.body()?.data.orEmpty()
     }
 
+    suspend fun fetchRecord(recordId: String): MedRecordDto {
+        val response = api.getRecord(recordId)
+        if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code()}")
+        return response.body()?.data ?: throw IllegalStateException("Record not found")
+    }
+
+    suspend fun savedMedications(): List<String> = catalogDao.getByCategory("MED_CATALOG").map { it.description }.distinct()
+
+    suspend fun saveRecord(request: MedRecordRequest, recordId: String?) {
+        val response = if (recordId.isNullOrBlank()) api.createRecord(request) else api.updateRecord(recordId, request)
+        if (!response.isSuccessful) {
+            val message = try {
+                com.google.gson.JsonParser.parseString(response.errorBody()?.string().orEmpty())
+                    .asJsonObject.get("message")?.asString
+            } catch (_: Exception) { null }
+            throw IllegalStateException(message ?: "HTTP ${response.code()}")
+        }
+        if (!recordId.isNullOrBlank()) {
+            val stored = fetchRecord(recordId)
+            if (stored.name != request.name || stored.firstName != request.firstName ||
+                stored.lastName != request.lastName || stored.dateTime != request.dateTime ||
+                stored.bloodPressure != request.bloodPressure || stored.weight != request.weight ||
+                stored.height != request.height || stored.oxygen != request.oxygen ||
+                stored.medications != request.medications) {
+                throw IllegalStateException("La API respondió éxito, pero el registro no conservó los cambios")
+            }
+        }
+    }
+
+    suspend fun deleteRecord(recordId: String) {
+        val response = api.deleteRecord(recordId)
+        if (!response.isSuccessful) {
+            val message = try {
+                com.google.gson.JsonParser.parseString(response.errorBody()?.string().orEmpty())
+                    .asJsonObject.get("message")?.asString
+            } catch (_: Exception) { null }
+            throw IllegalStateException(message ?: "HTTP ${response.code()}")
+        }
+        val check = api.getRecord(recordId)
+        if (check.isSuccessful) throw IllegalStateException("La API respondió éxito, pero el registro sigue disponible")
+        if (check.code() != 404) throw IllegalStateException("No se pudo confirmar el borrado: HTTP ${check.code()}")
+    }
+
     override fun getAllFlow(): Flow<List<MedEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): MedEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
