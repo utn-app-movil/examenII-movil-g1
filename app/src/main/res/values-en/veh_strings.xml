@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="veh_hint_id">Driver ID</string>
+    <string name="veh_hint_name">Name</string>
+    <string name="veh_hint_first_name">First last name</string>
+    <string name="veh_hint_last_name">Second last name</string>
+    <string name="veh_hint_phone">Phone</string>
+    <string name="veh_hint_email">Email</string>
+    <string name="veh_hint_address">Address</string>
+    <string name="veh_hint_vehicle_id">Vehicle ID</string>
+    <string name="veh_hint_range_km">Estimated range (km)</string>
+    <string name="veh_hint_initial_battery">Initial battery (%)</string>
+    <string name="veh_hint_final_battery">Final battery (%)</string>
+    <string name="veh_label_brand">Brand:</string>
+    <string name="veh_label_vehicle_type">Vehicle type:</string>
+    <string name="veh_label_charge_date">Charge date and time (yyyy-MM-dd HH:mm):</string>
+    <string name="veh_hint_charge_date">2025-01-10 10:00</string>
+    <string name="veh_required_fields">Please complete all the fields.</string>
+    <string name="veh_invalid_id">The ID must have between 9 and 12 digits.</string>
+    <string name="veh_invalid_phone">The phone must have 8 digits.</string>
+    <string name="veh_invalid_email">The email is not valid.</string>
+    <string name="veh_invalid_range">The range must be greater than 0 km.</string>
+    <string name="veh_invalid_battery">The battery percentage must be between 0 and 100.</string>
+    <string name="veh_invalid_battery_levels">The final battery must be greater than the initial battery.</string>
+    <string name="veh_invalid_date">The charge date must use the format yyyy-MM-dd HH:mm.</string>
+    <string name="veh_future_date">The charge date cannot be later than the current date.</string>
+    <string name="veh_catalog_empty">There are no saved brands or vehicle types. Open the list first with a connection.</string>
+    <string name="veh_record_not_found">The record was not found.</string>
+    <string name="veh_delete_new_record">Only saved records can be deleted.</string>
+    <string name="veh_session_error">There is no active session. Please log in again.</string>
+</resources>

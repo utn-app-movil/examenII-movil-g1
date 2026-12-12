@@ -1,10 +1,10 @@
 package cr.ac.utn.examenI
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
@@ -39,8 +39,8 @@ class VehCrudActivity : AppCompatActivity() {
 
     private val viewModel: VehViewModel by viewModels()
     private var currentId: String? = null
-    private val brands = mutableListOf("Tesla", "BYD", "Nissan", "Hyundai")
-    private val vehicleTypes = mutableListOf("Sedan", "SUV", "Hatchback")
+    private var brands = listOf<String>()
+    private var vehicleTypes = listOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,54 +67,60 @@ class VehCrudActivity : AppCompatActivity() {
         spnVehicleType = findViewById(R.id.spnVehicleType)
         txtChargeDate = findViewById(R.id.txtChargeDate)
 
-        updateSpinners()
+        currentId = intent.getStringExtra(EXTRA_ID)
 
         lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                brands.clear()
-                brands.addAll(fetched)
-                updateSpinners()
+            loadCatalogs()
+            val recordId = currentId
+            if (recordId.isNullOrEmpty()) {
+                txtChargeDate.setText(util.formatDateTime(LocalDateTime.now()))
+            } else {
+                loadExistingData(recordId)
             }
         }
-
-        currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtChargeDate.setText(util.formatDateTime(LocalDateTime.now()))
-        }
-
-
     }
 
-    private fun updateSpinners() {
-        val adapterBrand = ArrayAdapter(this, android.R.layout.simple_spinner_item, brands)
-        adapterBrand.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnBrand.adapter = adapterBrand
-
-        val adapterType = ArrayAdapter(this, android.R.layout.simple_spinner_item, vehicleTypes)
-        adapterType.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnVehicleType.adapter = adapterType
+    // The catalogs were downloaded from the API in VehListActivity; here they are read from Room.
+    private suspend fun loadCatalogs() {
+        brands = viewModel.getBrands()
+        vehicleTypes = viewModel.getVehicleTypes()
+        spnBrand.adapter = createAdapter(brands)
+        spnVehicleType.adapter = createAdapter(vehicleTypes)
+        if (brands.isEmpty() || vehicleTypes.isEmpty()) {
+            showMessage(getString(R.string.veh_catalog_empty))
+        }
     }
 
-    private fun loadExistingData(id: String) {
-        lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            txtVehicleId.setText(item.plateNumber)
-            txtRangeKm.setText(item.rangeKm.toString())
-            val posBrand = brands.indexOf(item.status)
-            if (posBrand >= 0) spnBrand.setSelection(posBrand)
-            txtChargeDate.setText(item.lastMaintenanceDate)
+    private fun createAdapter(items: List<String>): ArrayAdapter<String> {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, items)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        return adapter
+    }
+
+    private suspend fun loadExistingData(recordId: String) {
+        val item = viewModel.getById(recordId)
+        if (item == null) {
+            showMessage(getString(R.string.veh_record_not_found))
+            finish()
+            return
         }
+        txtId.setText(item.id)
+        txtId.isEnabled = false
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        txtVehicleId.setText(item.vehicleId)
+        txtRangeKm.setText(item.rangeKm.toString())
+        txtInitialBattery.setText(item.initialBattery.toString())
+        txtFinalBattery.setText(item.finalBattery.toString())
+        val brandPosition = brands.indexOf(item.brand)
+        if (brandPosition >= 0) spnBrand.setSelection(brandPosition)
+        val vehicleTypePosition = vehicleTypes.indexOf(item.vehicleType)
+        if (vehicleTypePosition >= 0) spnVehicleType.setSelection(vehicleTypePosition)
+        txtChargeDate.setText(item.chargeDate)
     }
 
     private fun doSave() {
@@ -122,60 +128,108 @@ class VehCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val plate = txtVehicleId.text.toString().trim()
-        val range = txtRangeKm.text.toString().toIntOrNull() ?: 0
+        val vehicleId = txtVehicleId.text.toString().trim()
+        val rangeKm = txtRangeKm.text.toString().toDoubleOrNull()
+        val initialBattery = txtInitialBattery.text.toString().toDoubleOrNull()
+        val finalBattery = txtFinalBattery.text.toString().toDoubleOrNull()
         val brand = spnBrand.selectedItem?.toString() ?: ""
-        val dateTimeStr = txtChargeDate.text.toString().trim()
+        val vehicleType = spnVehicleType.selectedItem?.toString() ?: ""
+        val chargeDate = txtChargeDate.text.toString().trim()
+        val chargeDateTime = util.parseStringToDateTimeModern(chargeDate)
 
-        if (id.isEmpty() || name.isEmpty() || plate.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        val requiredValues = listOf(id, name, firstName, lastName, phone, email, address, vehicleId, brand, vehicleType, chargeDate)
+        if (requiredValues.any { it.isEmpty() } || rangeKm == null || initialBattery == null || finalBattery == null) {
+            showMessage(getString(R.string.veh_required_fields))
+            return
+        }
+        if (!id.matches(Regex("\\d{9,12}"))) {
+            showMessage(getString(R.string.veh_invalid_id))
+            return
+        }
+        if (!phone.matches(Regex("\\d{8}"))) {
+            showMessage(getString(R.string.veh_invalid_phone))
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showMessage(getString(R.string.veh_invalid_email))
+            return
+        }
+        if (rangeKm <= 0) {
+            showMessage(getString(R.string.veh_invalid_range))
+            return
+        }
+        if (initialBattery !in 0.0..100.0 || finalBattery !in 0.0..100.0) {
+            showMessage(getString(R.string.veh_invalid_battery))
+            return
+        }
+        if (finalBattery <= initialBattery) {
+            showMessage(getString(R.string.veh_invalid_battery_levels))
+            return
+        }
+        if (chargeDateTime == null) {
+            showMessage(getString(R.string.veh_invalid_date))
+            return
+        }
+        if (chargeDateTime.isAfter(LocalDateTime.now())) {
+            showMessage(getString(R.string.veh_future_date))
             return
         }
 
         val model = VehModel(
+            recordId = currentId ?: "",
             id = id,
             name = name,
             firstName = firstName,
             lastName = lastName,
-            phone = phone,
+            phone = phone.toInt(),
             email = email,
             address = address,
-            plateNumber = plate,
-            model = "Sedán Eléctrico",
-            batteryCapacityKwh = 60.0,
-            rangeKm = range,
-            status = brand,
-            lastMaintenanceDate = dateTimeStr
+            vehicleId = vehicleId,
+            rangeKm = rangeKm,
+            initialBattery = initialBattery,
+            finalBattery = finalBattery,
+            brand = brand,
+            vehicleType = vehicleType,
+            chargeDate = util.formatDateTime(chargeDateTime)
         )
 
         lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
-            if (success) {
-                Toast.makeText(this@VehCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
-                finish()
-            } else {
-                Toast.makeText(this@VehCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
-            }
+            viewModel.saveRecord(model, currentId.isNullOrEmpty())
+                .onSuccess {
+                    showMessage(getString(R.string.TextSaveSuccess))
+                    finish()
+                }
+                .onFailure { error ->
+                    showMessage(error.message ?: getString(R.string.TextSaveError))
+                }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val recordId = currentId
+        if (recordId.isNullOrEmpty()) {
+            showMessage(getString(R.string.veh_delete_new_record))
+            return
+        }
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
-                val success = viewModel.delete(id)
-                if (success) {
-                    Toast.makeText(this@VehCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
-                    finish()
-                } else {
-                    Toast.makeText(this@VehCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
-                }
+                viewModel.deleteRecord(recordId)
+                    .onSuccess {
+                        showMessage(getString(R.string.TextDeleteSuccess))
+                        finish()
+                    }
+                    .onFailure { error ->
+                        showMessage(error.message ?: getString(R.string.TextDeleteError))
+                    }
             }
         }
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {

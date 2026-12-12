@@ -18,28 +18,27 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Conductor" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_id" android:inputType="number" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_name" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_first_name" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_last_name" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_phone" android:inputType="number" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_email" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_address" />
 
-        <EditText android:id="@+id/txtVehicleId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="ID Vehiculo" />
-        <EditText android:id="@+id/txtRangeKm" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Autonomia Km (&gt; 0)" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/txtInitialBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Bateria Inicial % (&lt;= 100)" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/txtFinalBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Bateria Final % (&lt;= 100)" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtVehicleId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_vehicle_id" />
+        <EditText android:id="@+id/txtRangeKm" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_range_km" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtInitialBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_initial_battery" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtFinalBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_final_battery" android:inputType="numberDecimal" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Marca:" android:layout_marginTop="8dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/veh_label_brand" android:layout_marginTop="8dp"/>
         <Spinner android:id="@+id/spnBrand" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tipo Vehiculo:" android:layout_marginTop="8dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/veh_label_vehicle_type" android:layout_marginTop="8dp"/>
         <Spinner android:id="@+id/spnVehicleType" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Carga (yyyy-MM-dd HH:mm):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtChargeDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-01-10 10:00" />
-
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/veh_label_charge_date" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtChargeDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/veh_hint_charge_date" />
 
     </LinearLayout>
 </ScrollView>
