@@ -1,27 +1,30 @@
+
 package cr.ac.utn.examenI
 
 import android.os.Bundle
+import android.text.InputType
+import android.util.Patterns
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.EditText
-import android.widget.Spinner
-import android.widget.Toast
+import android.view.View
+import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import cr.ac.utn.examenI.data.repository.VacApiException
 import cr.ac.utn.examenI.domain.model.VacModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.VacViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
+import java.time.LocalDate
 
 class VacCrudActivity : AppCompatActivity() {
+
     private lateinit var txtId: EditText
     private lateinit var txtName: EditText
     private lateinit var txtFirstName: EditText
@@ -29,21 +32,35 @@ class VacCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
+    private lateinit var txtAppliedDoses: EditText
+    private lateinit var txtNextDoseDate: EditText
     private lateinit var spnVaccineType: Spinner
-    private lateinit var txtLocation: EditText
-    private lateinit var txtDateTime: EditText
 
     private val viewModel: VacViewModel by viewModels()
+
     private var currentId: String? = null
-    private val vaccines = mutableListOf("COVID-19", "Influenza", "Tétanos", "Hepatitis B")
+    private var existing: VacModel? = null
+    private var vaccineDoses = emptyMap<String, Int>()
+    private var boosterMonths = emptyMap<String, Int>()
+    private var lastVaccine: String? = null
+
+    private var ready = false
+    private var busy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_vac_crud)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+            findViewById(R.id.main)
+        ) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+            v.setPadding(
+                bars.left, bars.top, bars.right, bars.bottom
+            )
             insets
         }
 
@@ -54,125 +71,311 @@ class VacCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
+
         spnVaccineType = findViewById(R.id.spnVaccineType)
-        txtLocation = findViewById(R.id.txtLocation)
-        txtDateTime = findViewById(R.id.txtDateTime)
+        txtAppliedDoses = findViewById(R.id.txtLocation)
+        txtNextDoseDate = findViewById(R.id.txtDateTime)
 
-        updateSpinner()
+        txtAppliedDoses.inputType = InputType.TYPE_CLASS_NUMBER
+        txtAppliedDoses.hint = "Dosis aplicadas"
+        txtNextDoseDate.hint = "yyyy-MM-dd"
 
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                vaccines.clear()
-                vaccines.addAll(fetched)
-                updateSpinner()
-            }
-        }
+        setLabel(txtAppliedDoses, "Dosis aplicadas")
+        setLabel(txtNextDoseDate, "Próximo refuerzo")
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now()))
-        }
 
-
+        loadData()
     }
 
-    private fun updateSpinner() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, vaccines)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnVaccineType.adapter = adapter
+    private fun setLabel(field: EditText, label: String) {
+        val parent = field.parent as? LinearLayout ?: return
+        val index = parent.indexOfChild(field)
+
+        if (index > 0) {
+            (parent.getChildAt(index - 1) as? TextView)
+                ?.text = label
+        }
     }
 
-    private fun loadExistingData(id: String) {
-        lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            val pos = vaccines.indexOf(item.vaccineName)
-            if (pos >= 0) spnVaccineType.setSelection(pos)
-            txtLocation.setText(item.manufacturer)
-            txtDateTime.setText(item.applicationDate)
+    private fun loadData() {
+        runRequest(R.string.TextDataNoFound) {
+            viewModel.fetchCatalog()
+
+            vaccineDoses = viewModel.getVaccineCatalog()
+                .mapNotNull { item ->
+                    item.numericValue?.toInt()?.let {
+                        item.description to it
+                    }
+                }.toMap()
+
+            boosterMonths = viewModel.getBoosterCatalog()
+                .mapNotNull { item ->
+                    item.numericValue?.toInt()?.let {
+                        item.description to it
+                    }
+                }.toMap()
+
+            check(vaccineDoses.isNotEmpty())
+
+            val vaccines = vaccineDoses.keys.sorted()
+
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_spinner_item,
+                vaccines
+            )
+
+            adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+            )
+
+            spnVaccineType.adapter = adapter
+
+            currentId?.let { id ->
+                existing = checkNotNull(viewModel.getById(id))
+                existing?.let { loadExistingData(it, vaccines) }
+            }
+
+            lastVaccine = selectedVaccine()
+            updateCatalogFields(existing == null)
+
+            spnVaccineType.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+
+                    override fun onItemSelected(
+                        parent: AdapterView<*>?,
+                        view: View?,
+                        position: Int,
+                        id: Long
+                    ) {
+                        val vaccine = selectedVaccine()
+                        val changed = vaccine != lastVaccine
+
+                        lastVaccine = vaccine
+                        updateCatalogFields(changed)
+                    }
+
+                    override fun onNothingSelected(
+                        parent: AdapterView<*>?
+                    ) {}
+                }
+
+            ready = true
         }
+    }
+
+    private fun selectedVaccine(): String =
+        spnVaccineType.selectedItem?.toString().orEmpty()
+
+    private fun updateCatalogFields(suggestDate: Boolean) {
+        val vaccine = selectedVaccine()
+        val total = vaccineDoses[vaccine] ?: return
+
+        setLabel(txtAppliedDoses, "Dosis aplicadas (máx. $total)")
+
+        val months = boosterMonths[vaccine]
+
+        if (suggestDate && months != null && months > 0) {
+            txtNextDoseDate.setText(
+                LocalDate.now()
+                    .plusMonths(months.toLong())
+                    .toString()
+            )
+        }
+    }
+
+    private fun loadExistingData(
+        item: VacModel,
+        vaccines: List<String>
+    ) {
+        txtId.setText(item.id)
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(item.phone.toString())
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        txtAppliedDoses.setText(item.doseNumber.toString())
+        txtNextDoseDate.setText(item.nextDoseDate)
+
+        val position = vaccines.indexOf(item.vaccineName)
+
+        check(position >= 0)
+        spnVaccineType.setSelection(position)
     }
 
     private fun doSave() {
-        val id = txtId.text.toString().trim()
-        val name = txtName.text.toString().trim()
-        val firstName = txtFirstName.text.toString().trim()
-        val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
-        val email = txtEmail.text.toString().trim()
-        val address = txtAddress.text.toString().trim()
-        val vaccine = spnVaccineType.selectedItem?.toString() ?: ""
-        val manufacturer = txtLocation.text.toString().trim()
-        val dateTimeStr = txtDateTime.text.toString().trim()
+        if (!ready || busy) return
 
-        if (id.isEmpty() || name.isEmpty() || vaccine.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        val fields = listOf(
+            txtId, txtName, txtFirstName, txtLastName,
+            txtPhone, txtEmail, txtAddress, txtAppliedDoses
+        )
+
+        fields.firstOrNull { it.text.isBlank() }?.let {
+            it.error = "Campo requerido"
+            it.requestFocus()
             return
         }
 
+        val id = txtId.text.toString().trim()
+        val phone = txtPhone.text.toString().trim()
+        val email = txtEmail.text.toString().trim()
+        val vaccine = selectedVaccine()
+
+        if (!id.matches(Regex("[0-9]{9,12}"))) {
+            txtId.error = "Identificación inválida"
+            return
+        }
+
+        val phoneNumber = phone.toIntOrNull()
+
+        if (phoneNumber == null || phoneNumber <= 0) {
+            txtPhone.error = "Teléfono inválido"
+            return
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            txtEmail.error = "Correo inválido"
+            return
+        }
+
+        val total = vaccineDoses[vaccine] ?: return
+        val doses = txtAppliedDoses.text.toString().toIntOrNull()
+
+        if (doses == null || doses !in 1..total) {
+            txtAppliedDoses.error = "Ingrese entre 1 y $total dosis"
+            return
+        }
+
+        var nextDate = ""
+
+        if (doses < total) {
+            nextDate = txtNextDoseDate.text.toString().trim()
+
+            val date = runCatching {
+                LocalDate.parse(nextDate)
+            }.getOrNull()
+
+            if (date == null) {
+                txtNextDoseDate.error = "Fecha inválida"
+                return
+            }
+
+            val changed = nextDate != existing?.nextDoseDate
+
+            if (changed && !date.isAfter(LocalDate.now())) {
+                txtNextDoseDate.error =
+                    "La fecha debe ser posterior a hoy"
+                return
+            }
+        }
+
         val model = VacModel(
+            recordId = existing?.recordId.orEmpty(),
             id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
+            name = txtName.text.toString().trim(),
+            firstName = txtFirstName.text.toString().trim(),
+            lastName = txtLastName.text.toString().trim(),
+            phone = phoneNumber,
             email = email,
-            address = address,
+            address = txtAddress.text.toString().trim(),
             vaccineName = vaccine,
-            doseNumber = 1,
-            manufacturer = if (manufacturer.isNotEmpty()) manufacturer else "Pfizer",
-            batchNumber = "LOT-100",
-            nextDoseDate = dateTimeStr,
-            applicationDate = dateTimeStr
+            doseNumber = doses,
+            nextDoseDate = nextDate
         )
 
-        lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
-            if (success) {
-                Toast.makeText(this@VacCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
+        runRequest(R.string.TextSaveError) {
+            if (viewModel.save(model, existing == null)) {
+                showMessage(getString(R.string.TextSaveSuccess))
                 finish()
             } else {
-                Toast.makeText(this@VacCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+                showMessage(getString(R.string.TextSaveError))
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
-        util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
-            lifecycleScope.launch {
-                val success = viewModel.delete(id)
-                if (success) {
-                    Toast.makeText(this@VacCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
+        if (!ready || busy) return
+
+        val recordId = currentId ?: return
+
+        util.showDialogCondition(
+            this,
+            getString(R.string.TextDeleteQuestion)
+        ) {
+            runRequest(R.string.TextDeleteError) {
+                if (viewModel.delete(recordId)) {
+                    showMessage(
+                        getString(R.string.TextDeleteSuccess)
+                    )
                     finish()
                 } else {
-                    Toast.makeText(this@VacCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                    showMessage(
+                        getString(R.string.TextDeleteError)
+                    )
                 }
             }
         }
     }
 
+    private fun runRequest(
+        errorResource: Int,
+        action: suspend () -> Unit
+    ) {
+        if (busy) return
+        busy = true
+
+        lifecycleScope.launch {
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: VacApiException) {
+                showMessage(
+                    e.message ?: getString(errorResource)
+                )
+            } catch (e: Exception) {
+                showMessage(getString(errorResource))
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(
+            this, message, Toast.LENGTH_LONG
+        ).show()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_crud, menu)
+
+        menu?.findItem(R.id.mnu_delete)?.isVisible =
+            !currentId.isNullOrEmpty()
+
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.mnu_save -> { doSave(); true }
-            R.id.mnu_delete -> { doDelete(); true }
-            R.id.mnu_cancel -> { finish(); true }
+            R.id.mnu_save -> {
+                doSave()
+                true
+            }
+
+            R.id.mnu_delete -> {
+                doDelete()
+                true
+            }
+
+            R.id.mnu_cancel -> {
+                finish()
+                true
+            }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
