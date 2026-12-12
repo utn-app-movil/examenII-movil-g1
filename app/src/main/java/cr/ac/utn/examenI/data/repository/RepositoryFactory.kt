@@ -61,8 +61,8 @@ object RepositoryFactory {
     fun getProdRepository(context: Context): IBaseRepository<ProdEntity> =
         ProdRepository(getDb(context).prodDao(), getDb(context).masterCatalogDao(), ApiClient.createService(ProdApiService::class.java))
 
-    fun getRecruRepository(context: Context): IBaseRepository<RecruEntity> =
-        RecruRepository(getDb(context).recruDao(), getDb(context).masterCatalogDao(), ApiClient.createService(RecruApiService::class.java))
+    fun getRecruRepository(context: Context): RecruRepository =
+        RecruRepository(getDb(context).masterCatalogDao(), getDb(context).userSessionDao(), ApiClient.createService(RecruApiService::class.java))
 
     fun getRecyRepository(context: Context): IBaseRepository<RecyEntity> =
         RecyRepository(getDb(context).recyDao(), getDb(context).masterCatalogDao(), ApiClient.createService(RecyApiService::class.java))

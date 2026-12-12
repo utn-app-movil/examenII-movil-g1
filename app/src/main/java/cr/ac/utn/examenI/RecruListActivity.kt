@@ -5,6 +5,8 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
+import kotlinx.coroutines.CancellationException
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -32,17 +34,17 @@ class RecruListActivity : AppCompatActivity(), OnItemClickListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_recru_list)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.recru_list_root)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
+        rvList = findViewById(R.id.recru_list_records)
         rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
+        txtSearch = findViewById(R.id.recru_list_search)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<Button>(R.id.recru_list_add).setOnClickListener {
             util.openActivity(this, RecruCrudActivity::class.java)
         }
 
@@ -65,8 +67,20 @@ class RecruListActivity : AppCompatActivity(), OnItemClickListener {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
-            viewModel.syncList()
+            try {
+                viewModel.fetchCatalog()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                showError(error)
+            }
+            try {
+                viewModel.syncList()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                showError(error)
+            }
         }
     }
 
@@ -75,7 +89,8 @@ class RecruListActivity : AppCompatActivity(), OnItemClickListener {
             allItems
         } else {
             allItems.filter {
-                it.fullName.contains(query, ignoreCase = true) ||
+                it.id.contains(query, ignoreCase = true) ||
+                        it.fullName.contains(query, ignoreCase = true) ||
                         it.positionApplied.contains(query, ignoreCase = true) ||
                         it.status.contains(query, ignoreCase = true)
             }
@@ -83,7 +98,13 @@ class RecruListActivity : AppCompatActivity(), OnItemClickListener {
         rvList.adapter = ListAdapter(filtered, this)
     }
 
+    private fun showError(error: Exception) {
+        android.util.Log.e("RecruList", "API request failed", error)
+        Toast.makeText(this, error.message ?: getString(R.string.recru_request_failed), Toast.LENGTH_LONG).show()
+    }
+
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, RecruCrudActivity::class.java, EXTRA_ID, obj.id)
+        val record = obj as? RecruModel ?: return
+        util.openActivity(this, RecruCrudActivity::class.java, EXTRA_ID, record.recordId)
     }
 }

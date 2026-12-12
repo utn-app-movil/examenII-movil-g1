@@ -14,8 +14,9 @@ data class RecruModel(
     val degree: String = "",
     val status: String = "",
     val interviewDate: String = "",
-    val createdBy: String = ""
+    val createdBy: String = "",
+    val phoneNumber: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "$name $firstName $lastName - Posición: $positionApplied ($status)".trim()
+        get() = "$name $firstName $lastName - Position: $positionApplied ($status)".trim()
 }
