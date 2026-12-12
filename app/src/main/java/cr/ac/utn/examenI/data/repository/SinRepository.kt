@@ -11,12 +11,26 @@ class SinRepository(private val dao: SinDao, private val catalogDao: MasterCatal
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.banks?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "SIN_CATALOG", description = it) })
-                return list
+            val catalogDto = response.body()?.data
+            if (catalogDto != null) {
+                val bankDtos = catalogDto.banks ?: emptyList()
+                val limitDtos = catalogDto.limits ?: emptyList()
+
+                val bankEntities = bankDtos.map { BankEntity(code = it.code, name = it.name) }
+                val limitEntities = limitDtos.map { SinpeLimitEntity(code = it.code, description = it.description, amount = it.amount) }
+
+                if (bankEntities.isNotEmpty()) dao.upsertBanks(bankEntities)
+                if (limitEntities.isNotEmpty()) dao.upsertLimits(limitEntities)
+
+                val bankNames = bankEntities.map { it.name }
+                if (bankNames.isNotEmpty()) return bankNames
             }
         } catch (e: Exception) { e.printStackTrace() }
+
+        val localBanks = dao.getBanks()
+        if (localBanks.isNotEmpty()) {
+            return localBanks.map { it.name }
+        }
         return catalogDao.getByCategory("SIN_CATALOG").map { it.code }
     }
     override suspend fun syncList() {

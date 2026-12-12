@@ -18,22 +18,21 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Remitente" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Remitente" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtOriginPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono Origen (8 digitos)" android:inputType="phone" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Sender ID (id)" />
+        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Sender Name (name)" />
+        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Sender First Name (firstName)" />
+        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Sender Last Name (lastName)" />
+        <EditText android:id="@+id/txtOriginPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Origin Phone (originPhone)" android:inputType="phone" />
+        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email (email)" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Address (address)" />
 
-        <EditText android:id="@+id/txtRecipientPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono Destinatario (8 digitos)" android:inputType="phone" />
-        <EditText android:id="@+id/txtRecipientName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Destinatario" />
-        <EditText android:id="@+id/txtAmount" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Monto" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/txtDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Descripcion / Pase" />
+        <EditText android:id="@+id/txtRecipientPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Recipient Phone (8 digits) (recipientPhone)" android:inputType="phone" />
+        <EditText android:id="@+id/txtRecipientName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Recipient Name (recipientName)" />
+        <EditText android:id="@+id/txtAmount" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Amount (amount)" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Description (description)" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha y Hora (&lt;= ahora):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-15 10:00" />
-
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Transaction Date (&lt;= now) (dateTime):" android:layout_marginTop="8dp"/>
+        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-03-29 11:20" />
 
     </LinearLayout>
 </ScrollView>
