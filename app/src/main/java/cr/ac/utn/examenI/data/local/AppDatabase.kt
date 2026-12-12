@@ -10,6 +10,8 @@ import androidx.room.RoomDatabase
         UserSessionEntity::class,
         MasterCatalogEntity::class,
         ProvinceEntity::class,
+        MarkChannelEntity::class,
+        MarkBudgetLimitEntity::class,
         CantonEntity::class,
         DistrictEntity::class,
         AppEntity::class,
@@ -40,7 +42,7 @@ import androidx.room.RoomDatabase
         VehEntity::class,
         WatEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -61,6 +63,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun libDao(): LibDao
     abstract fun licDao(): LicDao
     abstract fun markDao(): MarkDao
+    abstract fun markCatalogDao(): MarkCatalogDao
     abstract fun medDao(): MedDao
     abstract fun notifDao(): NotifDao
     abstract fun payDao(): PayDao

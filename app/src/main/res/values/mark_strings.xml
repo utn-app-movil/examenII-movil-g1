@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mark_msg_required_fields">Complete todos los campos requeridos.</string>
+    <string name="mark_msg_invalid_id">La cédula debe tener entre 9 y 12 dígitos.</string>
+    <string name="mark_msg_budget_invalid">El presupuesto debe ser mayor a 0.</string>
+    <string name="mark_msg_budget_limit">El presupuesto supera el límite del canal (%1$.2f).</string>
+    <string name="mark_msg_channel_invalid">El canal no está en el catálogo.</string>
+    <string name="mark_msg_province_required">Seleccione una provincia.</string>
+    <string name="mark_msg_date_format">Formato de fecha inválido (yyyy-MM-dd).</string>
+    <string name="mark_msg_date_range">La fecha de inicio no puede ser mayor a la fecha fin.</string>
+    <string name="mark_msg_duplicate">Ya existe una campaña con ese código o nombre.</string>
+    <string name="mark_msg_nothing_to_delete">No hay un registro seleccionado para eliminar.</string>
+</resources>

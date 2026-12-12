@@ -41,7 +41,7 @@ object RepositoryFactory {
         LicRepository(getDb(context).licDao(), getDb(context).masterCatalogDao(), ApiClient.createService(LicApiService::class.java))
 
     fun getMarkRepository(context: Context): IBaseRepository<MarkEntity> =
-        MarkRepository(getDb(context).markDao(), getDb(context).masterCatalogDao(), ApiClient.createService(MarkApiService::class.java))
+        MarkRepository(getDb(context).markDao(), getDb(context).markCatalogDao(), ApiClient.createService(MarkApiService::class.java))
 
     fun getMedRepository(context: Context): IBaseRepository<MedEntity> =
         MedRepository(getDb(context).medDao(), getDb(context).masterCatalogDao(), ApiClient.createService(MedApiService::class.java))
