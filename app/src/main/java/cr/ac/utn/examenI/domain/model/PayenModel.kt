@@ -10,12 +10,11 @@ data class PayenModel(
     override val email: String = "",
     override val address: String = "",
     val policyNumber: String = "",
-    val amountPaid: Double = 0.0,
-    val paymentMethod: String = "",
-    val referenceNum: String = "",
-    val paymentDate: String = "",
+    val insurer: String = "",
+    val premium: Double = 0.0,
+    val coverage: Double = 0.0,
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "$name $firstName $lastName - Pago Póliza $policyNumber: \$$amountPaid".trim()
+        get() = "$name $firstName $lastName - $policyNumber ($insurer)".trim()
 }

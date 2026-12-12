@@ -7,13 +7,18 @@ import retrofit2.http.*
 
 interface PayenApiService {
 
+    @GET("api/insurance-payments/catalog")
     suspend fun getCatalog(): Response<ApiResponse<PayenCatalogDto>>
 
+    @GET("api/insurance-payments")
     suspend fun getAll(): Response<ApiResponse<List<PayenEntity>>>
 
-    suspend fun create( item: PayenEntity): Response<ApiResponse<PayenEntity>>
+    @POST("api/insurance-payments")
+    suspend fun create(@Body item: PayenRequestDto): Response<ApiResponse<PayenEntity>>
 
-    suspend fun update( id: String,  item: PayenEntity): Response<ApiResponse<PayenEntity>>
+    @PUT("api/insurance-payments/{recordId}")
+    suspend fun update(@Path("recordId") recordId: String, @Body item: PayenRequestDto): Response<ApiResponse<PayenEntity>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @DELETE("api/insurance-payments/{recordId}")
+    suspend fun delete(@Path("recordId") recordId: String): Response<ApiResponse<Unit>>
 }

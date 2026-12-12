@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payen_hint_id">ID number</string>
+    <string name="payen_hint_name">Name</string>
+    <string name="payen_hint_first_name">First last name</string>
+    <string name="payen_hint_last_name">Second last name</string>
+    <string name="payen_hint_phone">Phone</string>
+    <string name="payen_hint_email">Email</string>
+    <string name="payen_hint_address">Address</string>
+    <string name="payen_hint_policy_number">Policy number</string>
+    <string name="payen_label_insurer">Insurer</string>
+    <string name="payen_hint_premium">Premium</string>
+    <string name="payen_hint_coverage">Coverage</string>
+    <string name="payen_error_required">Please complete all required fields.</string>
+    <string name="payen_error_email">Invalid email address.</string>
+    <string name="payen_error_premium_coverage">Premium must be lower than coverage.</string>
+    <string name="payen_error_min_premium">Premium is below the insurer minimum (%1$s).</string>
+    <string name="payen_error_min_coverage">Coverage is below the insurer minimum (%1$s).</string>
+    <string name="payen_error_duplicate_policy">This policy number already exists.</string>
+    <string name="payen_error_session">No active session. Please log in again.</string>
+    <string name="payen_error_server">Server error: %1$s</string>
+</resources>
