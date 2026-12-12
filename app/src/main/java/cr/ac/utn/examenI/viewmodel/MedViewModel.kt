@@ -7,15 +7,18 @@ import cr.ac.utn.examenI.data.repository.IBaseRepository
 import cr.ac.utn.examenI.data.repository.MedRepository
 import cr.ac.utn.examenI.data.remote.ApiClient
 import cr.ac.utn.examenI.data.remote.MedApiService
+import cr.ac.utn.examenI.data.remote.MedRecordDto
 
 import cr.ac.utn.examenI.domain.model.MedModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class MedViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<MedModel> {
-    private val repository: IBaseRepository<MedEntity> = AppDatabase.getInstance(application).let { db ->
+    private val repository: MedRepository = AppDatabase.getInstance(application).let { db ->
         MedRepository(db.medDao(), db.masterCatalogDao(), ApiClient.createService(MedApiService::class.java))
     }
+
+    suspend fun fetchRecords(): List<MedRecordDto> = repository.fetchRecords()
 
     override val itemsFlow: Flow<List<MedModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
     override suspend fun getById(id: String): MedModel? = repository.getById(id)?.toDomain()

@@ -6,18 +6,24 @@ import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
 class MedRepository(private val dao: MedDao, private val catalogDao: MasterCatalogDao, private val api: MedApiService) : IBaseRepository<MedEntity> {
+    suspend fun fetchRecords(): List<MedRecordDto> {
+        val response = api.getRecords()
+        if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code()}")
+        return response.body()?.data.orEmpty()
+    }
+
     override fun getAllFlow(): Flow<List<MedEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): MedEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.drugs?.map { it.name } ?: emptyList()
+            val list = response.body()?.data?.drugs.orEmpty()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "MED_CATALOG", description = it) })
-                return list
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it.id, category = "MED_CATALOG", description = it.name) })
+                return list.map { it.name }
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("MED_CATALOG").map { it.code }
+        return catalogDao.getByCategory("MED_CATALOG").map { it.description }
     }
     override suspend fun syncList() {
         try {
