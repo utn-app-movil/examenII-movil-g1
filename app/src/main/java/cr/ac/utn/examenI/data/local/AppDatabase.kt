@@ -38,7 +38,8 @@ import androidx.room.RoomDatabase
         TrainEntity::class,
         VacEntity::class,
         VehEntity::class,
-        WatEntity::class
+        WatEntity::class,
+        PriorityEntity::class
     ],
     version = 2,
     exportSchema = false
@@ -76,6 +77,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun vacDao(): VacDao
     abstract fun vehDao(): VehDao
     abstract fun watDao(): WatDao
+    abstract fun priorityDao(): PriorityDao
 
     companion object {
         @Volatile

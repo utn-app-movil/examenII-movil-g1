@@ -3,9 +3,10 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -35,10 +36,12 @@ class NotifCrudActivity : AppCompatActivity() {
     private lateinit var chkStudents: CheckBox
     private lateinit var chkTeachers: CheckBox
     private lateinit var chkStaff: CheckBox
+    private lateinit var spnPriority: Spinner
     private lateinit var txtSendDateTime: EditText
 
     private val viewModel: NotifViewModel by viewModels()
     private var currentId: String? = null
+    private var priorities = mutableListOf("Baja", "Media", "Alta")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,10 +67,18 @@ class NotifCrudActivity : AppCompatActivity() {
         chkStudents = findViewById(R.id.chkStudents)
         chkTeachers = findViewById(R.id.chkTeachers)
         chkStaff = findViewById(R.id.chkStaff)
+        spnPriority = findViewById(R.id.spnPriority)
         txtSendDateTime = findViewById(R.id.txtSendDateTime)
 
+        updatePrioritySpinner()
+
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
+            val fetched = viewModel.fetchCatalog()
+            if (fetched.isNotEmpty()) {
+                priorities.clear()
+                priorities.addAll(fetched)
+                updatePrioritySpinner()
+            }
         }
 
         currentId = intent.getStringExtra(EXTRA_ID)
@@ -76,8 +87,12 @@ class NotifCrudActivity : AppCompatActivity() {
         } else {
             txtSendDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(1)))
         }
+    }
 
-
+    private fun updatePrioritySpinner() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, priorities)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spnPriority.adapter = adapter
     }
 
     private fun loadExistingData(id: String) {
@@ -93,6 +108,8 @@ class NotifCrudActivity : AppCompatActivity() {
             txtAddress.setText(item.address)
             txtEmailTitle.setText(item.title)
             txtMessage.setText(item.message)
+            val pos = priorities.indexOf(item.priority)
+            if (pos >= 0) spnPriority.setSelection(pos)
             txtSendDateTime.setText(item.sentDateTime)
         }
     }
@@ -107,6 +124,7 @@ class NotifCrudActivity : AppCompatActivity() {
         val address = txtAddress.text.toString().trim()
         val title = txtEmailTitle.text.toString().trim()
         val msg = txtMessage.text.toString().trim()
+        val priority = spnPriority.selectedItem?.toString() ?: "Alta"
         val dateTimeStr = txtSendDateTime.text.toString().trim()
 
         if (id.isEmpty() || title.isEmpty() || msg.isEmpty()) {
@@ -125,7 +143,7 @@ class NotifCrudActivity : AppCompatActivity() {
             title = title,
             message = msg,
             channel = "EMAIL",
-            priority = "ALTA",
+            priority = priority,
             read = false,
             sentDateTime = dateTimeStr
         )

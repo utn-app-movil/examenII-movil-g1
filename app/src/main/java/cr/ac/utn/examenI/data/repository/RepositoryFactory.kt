@@ -47,7 +47,12 @@ object RepositoryFactory {
         MedRepository(getDb(context).medDao(), getDb(context).masterCatalogDao(), ApiClient.createService(MedApiService::class.java))
 
     fun getNotifRepository(context: Context): IBaseRepository<NotifEntity> =
-        NotifRepository(getDb(context).notifDao(), getDb(context).masterCatalogDao(), ApiClient.createService(NotifApiService::class.java))
+        NotifRepository(
+            getDb(context).notifDao(),
+            getDb(context).masterCatalogDao(),
+            ApiClient.createService(NotifApiService::class.java),
+            getDb(context).priorityDao()
+        )
 
     fun getPayRepository(context: Context): IBaseRepository<PayEntity> =
         PayRepository(getDb(context).payDao(), getDb(context).masterCatalogDao(), ApiClient.createService(PayApiService::class.java))

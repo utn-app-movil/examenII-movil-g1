@@ -36,6 +36,9 @@
         <CheckBox android:id="@+id/chkTeachers" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Profesorado" />
         <CheckBox android:id="@+id/chkStaff" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Administrativos" />
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Prioridad:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnPriority" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Envio (&gt; ahora):" android:layout_marginTop="8dp"/>
         <EditText android:id="@+id/txtSendDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-12-31 10:00" />
 
