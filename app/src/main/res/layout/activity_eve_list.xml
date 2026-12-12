@@ -1,37 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/eve_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp">
 
     <TextView
+        android:id="@+id/eve_txtTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingBottom="8dp"
         android:text="@string/eve_title"
         android:textSize="22sp"
-        android:textStyle="bold"
-        android:paddingBottom="8dp" />
+        android:textStyle="bold" />
 
     <Button
-        android:id="@+id/btnAdd"
+        android:id="@+id/eve_btnAdd"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/text_add_new" />
 
     <EditText
-        android:id="@+id/txtSearch"
+        android:id="@+id/eve_txtSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Buscar..."
-        android:inputType="text"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:hint="@string/eve_search_hint"
+        android:inputType="text" />
+
+    <TextView
+        android:id="@+id/eve_txtEmptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="@string/eve_empty_list"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvList"
+        android:id="@+id/eve_rvList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:layout_weight="1" />
 </LinearLayout>

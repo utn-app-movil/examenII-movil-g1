@@ -1,19 +1,39 @@
 package cr.ac.utn.examenI.data.remote
 
-import cr.ac.utn.examenI.data.local.EveEntity
-import cr.ac.utn.examenI.data.remote.catalog.*
+import cr.ac.utn.examenI.data.remote.catalog.EveCatalogDto
+import cr.ac.utn.examenI.data.remote.catalog.EveRegistrationDto
+import cr.ac.utn.examenI.data.remote.catalog.EveRegistrationRequest
 import retrofit2.Response
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
+/**
+ * Retrofit service interface for Event Registration endpoints (/api/events).
+ */
 interface EveApiService {
 
+    @GET("api/events/catalog")
     suspend fun getCatalog(): Response<ApiResponse<EveCatalogDto>>
 
-    suspend fun getAll(): Response<ApiResponse<List<EveEntity>>>
+    @GET("api/events")
+    suspend fun getAll(): Response<ApiResponse<List<EveRegistrationDto>>>
 
-    suspend fun create( item: EveEntity): Response<ApiResponse<EveEntity>>
+    @GET("api/events/{recordId}")
+    suspend fun getByRecordId(@Path("recordId") recordId: String): Response<ApiResponse<EveRegistrationDto>>
 
-    suspend fun update( id: String,  item: EveEntity): Response<ApiResponse<EveEntity>>
+    @POST("api/events")
+    suspend fun create(@Body item: EveRegistrationRequest): Response<ApiResponse<EveRegistrationDto>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @PUT("api/events/{recordId}")
+    suspend fun update(
+        @Path("recordId") recordId: String,
+        @Body item: EveRegistrationRequest
+    ): Response<ApiResponse<EveRegistrationDto>>
+
+    @DELETE("api/events/{recordId}")
+    suspend fun delete(@Path("recordId") recordId: String): Response<ApiResponse<EveRegistrationDto>>
 }
