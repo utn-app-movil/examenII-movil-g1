@@ -83,6 +83,6 @@ class PayenListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, PayenCrudActivity::class.java, EXTRA_ID, obj.id)
+        util.openActivity(this, PayenCrudActivity::class.java, EXTRA_ID, (obj as PayenModel).recordId)
     }
 }

@@ -1,10 +1,12 @@
 package cr.ac.utn.examenI
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -12,12 +14,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.gson.JsonParser
+import cr.ac.utn.examenI.data.local.AppDatabase
+import cr.ac.utn.examenI.data.repository.PayenRepository
 import cr.ac.utn.examenI.domain.model.PayenModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.PayenViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 
 class PayenCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -27,12 +32,16 @@ class PayenCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var txtSpecialty: EditText
-    private lateinit var txtApptCost: EditText
-    private lateinit var txtApptDate: EditText
+    private lateinit var txtPolicyNum: EditText
+    private lateinit var spnInsurer: Spinner
+    private lateinit var txtPremium: EditText
+    private lateinit var txtCoverage: EditText
 
     private val viewModel: PayenViewModel by viewModels()
-    private var currentId: String? = null
+    private var currentRecordId: String? = null
+    private var insurerCodes = listOf<String>()
+    private var minCoverage = mapOf<String, Double>()
+    private var minPremium = mapOf<String, Double>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,97 +60,146 @@ class PayenCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
-        txtSpecialty = findViewById(R.id.txtSpecialty)
-        txtApptCost = findViewById(R.id.txtApptCost)
-        txtApptDate = findViewById(R.id.txtApptDate)
+        txtPolicyNum = findViewById(R.id.txtPolicyNum)
+        spnInsurer = findViewById(R.id.spnInsurer)
+        txtPremium = findViewById(R.id.txtPremium)
+        txtCoverage = findViewById(R.id.txtCoverage)
+
+        currentRecordId = intent.getStringExtra(EXTRA_ID)
 
         lifecycleScope.launch {
             viewModel.fetchCatalog()
-        }
-
-        currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtApptDate.setText(util.formatDateTime(LocalDateTime.now()))
-        }
-
-
-    }
-
-    private fun loadExistingData(id: String) {
-        lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            txtSpecialty.setText(item.policyNumber)
-            txtApptCost.setText(item.amountPaid.toString())
-            txtApptDate.setText(item.paymentDate)
+            loadCatalog()
+            if (!currentRecordId.isNullOrEmpty()) loadExistingData(currentRecordId!!)
         }
     }
+
+    private suspend fun loadCatalog() {
+        val dao = AppDatabase.getInstance(this).masterCatalogDao()
+        val insurers = dao.getByCategory(PayenRepository.CATEGORY_INSURER)
+        insurerCodes = insurers.map { it.code.removePrefix("${PayenRepository.CATEGORY_INSURER}_") }
+        val labels = insurers.mapIndexed { i, it -> "${insurerCodes[i]} - ${it.description}" }
+        minCoverage = dao.getByCategory(PayenRepository.CATEGORY_MIN_COVERAGE).associate { it.description to (it.numericValue ?: 0.0) }
+        minPremium = dao.getByCategory(PayenRepository.CATEGORY_MIN_PREMIUM).associate { it.description to (it.numericValue ?: 0.0) }
+        spnInsurer.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+    }
+
+    private suspend fun loadExistingData(recordId: String) {
+        val item = viewModel.getById(recordId) ?: return
+        txtId.setText(item.id)
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        txtPolicyNum.setText(item.policyNumber)
+        spnInsurer.setSelection(insurerCodes.indexOf(item.insurer).coerceAtLeast(0))
+        txtPremium.setText(item.premium.toString())
+        txtCoverage.setText(item.coverage.toString())
+    }
+
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private fun doSave() {
         val id = txtId.text.toString().trim()
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim().toIntOrNull()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val policyNum = txtSpecialty.text.toString().trim()
-        val amount = txtApptCost.text.toString().toDoubleOrNull() ?: 0.0
-        val paymentDate = txtApptDate.text.toString().trim()
+        val policyNum = txtPolicyNum.text.toString().trim()
+        val insurer = insurerCodes.getOrNull(spnInsurer.selectedItemPosition)
+        val premium = txtPremium.text.toString().trim().toDoubleOrNull()
+        val coverage = txtCoverage.text.toString().trim().toDoubleOrNull()
 
-        if (id.isEmpty() || name.isEmpty() || policyNum.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        if (id.isEmpty() || name.isEmpty() || firstName.isEmpty() || lastName.isEmpty() || phone == null ||
+            email.isEmpty() || address.isEmpty() || policyNum.isEmpty() || insurer == null || premium == null || coverage == null) {
+            toast(getString(R.string.payen_error_required))
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            toast(getString(R.string.payen_error_email))
+            return
+        }
+        if (premium >= coverage) {
+            toast(getString(R.string.payen_error_premium_coverage))
+            return
+        }
+        val minPrem = minPremium[insurer] ?: 0.0
+        if (premium < minPrem) {
+            toast(getString(R.string.payen_error_min_premium, minPrem.toString()))
+            return
+        }
+        val minCov = minCoverage[insurer] ?: 0.0
+        if (coverage < minCov) {
+            toast(getString(R.string.payen_error_min_coverage, minCov.toString()))
             return
         }
 
-        val model = PayenModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
-            email = email,
-            address = address,
-            policyNumber = policyNum,
-            amountPaid = amount,
-            paymentMethod = "TARJETA",
-            referenceNum = "REF-${System.currentTimeMillis() % 10000}",
-            paymentDate = paymentDate
-        )
-
         lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
-            if (success) {
-                Toast.makeText(this@PayenCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
+            val session = AppDatabase.getInstance(this@PayenCrudActivity).userSessionDao().getSession()
+            if (session == null) {
+                toast(getString(R.string.payen_error_session))
+                return@launch
+            }
+            val isDuplicate = viewModel.itemsFlow.first().any {
+                it.policyNumber.equals(policyNum, ignoreCase = true) && it.recordId != currentRecordId
+            }
+            if (isDuplicate) {
+                toast(getString(R.string.payen_error_duplicate_policy))
+                return@launch
+            }
+
+            val model = PayenModel(
+                recordId = currentRecordId.orEmpty(),
+                id = id,
+                name = name,
+                firstName = firstName,
+                lastName = lastName,
+                phone = phone,
+                email = email,
+                address = address,
+                policyNumber = policyNum,
+                insurer = insurer,
+                premium = premium,
+                coverage = coverage,
+                createdBy = session.userId
+            )
+            try {
+                viewModel.save(model, currentRecordId.isNullOrEmpty())
+                toast(getString(R.string.TextSaveSuccess))
                 finish()
-            } else {
-                Toast.makeText(this@PayenCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                showError(e)
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val recordId = currentRecordId
+        if (recordId.isNullOrEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
-                val success = viewModel.delete(id)
-                if (success) {
-                    Toast.makeText(this@PayenCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
+                try {
+                    viewModel.delete(recordId)
+                    toast(getString(R.string.TextDeleteSuccess))
                     finish()
-                } else {
-                    Toast.makeText(this@PayenCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    showError(e)
                 }
             }
+        }
+    }
+
+    private fun showError(e: Exception) {
+        val raw = e.message.orEmpty()
+        val message = runCatching { JsonParser.parseString(raw).asJsonObject.get("message").asString }.getOrDefault(raw)
+        if (raw.contains("POLICY_NUMBER_DUPLICATE")) {
+            toast(getString(R.string.payen_error_duplicate_policy))
+        } else {
+            toast(getString(R.string.payen_error_server, message))
         }
     }
 
