@@ -22,8 +22,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class ShipListActivity : AppCompatActivity(), OnItemClickListener {
+
     private lateinit var rvList: RecyclerView
     private lateinit var txtSearch: EditText
+
     private val viewModel: ShipViewModel by viewModels()
 
     private var allItems = emptyList<ShipModel>()
@@ -32,25 +34,40 @@ class ShipListActivity : AppCompatActivity(), OnItemClickListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_ship_list)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ship_list_main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
+        rvList = findViewById(R.id.ship_rvList)
         rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        txtSearch = findViewById(R.id.ship_txtSearch)
+
+        findViewById<Button>(R.id.ship_btnAdd).setOnClickListener {
             util.openActivity(this, ShipCrudActivity::class.java)
         }
 
         txtSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+
+            override fun beforeTextChanged(
+                s: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int
+            ) {}
+
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
                 filterList(s.toString())
             }
+
             override fun afterTextChanged(s: Editable?) {}
         })
 
@@ -64,6 +81,7 @@ class ShipListActivity : AppCompatActivity(), OnItemClickListener {
 
     override fun onResume() {
         super.onResume()
+
         lifecycleScope.launch {
             viewModel.fetchCatalog()
             viewModel.syncList()
@@ -76,14 +94,24 @@ class ShipListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.trackingNumber.contains(query, ignoreCase = true) ||
-                        it.status.contains(query, ignoreCase = true)
+                        it.containerNum.contains(query, ignoreCase = true) ||
+                        it.containerType.contains(query, ignoreCase = true) ||
+                        it.product.contains(query, ignoreCase = true)
             }
         }
+
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, ShipCrudActivity::class.java, EXTRA_ID, obj.id)
+        val item = obj as ShipModel
+        val recordId = item.recordId.ifEmpty { item.id }
+
+        util.openActivity(
+            this,
+            ShipCrudActivity::class.java,
+            EXTRA_ID,
+            recordId
+        )
     }
 }
