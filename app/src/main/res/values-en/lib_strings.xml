@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_hint_id">ID number</string>
+    <string name="lib_hint_name">Name</string>
+    <string name="lib_hint_first_name">First name</string>
+    <string name="lib_hint_last_name">Last name</string>
+    <string name="lib_hint_phone">Phone</string>
+    <string name="lib_hint_email">Email</string>
+    <string name="lib_hint_address">Address</string>
+    <string name="lib_hint_search">Search</string>
+    <string name="lib_label_books">Reserved books</string>
+    <string name="lib_label_branch">Branch</string>
+    <string name="lib_hint_res_date">Reservation date (yyyy-MM-dd HH:mm)</string>
+    <string name="lib_hint_ret_date">Return date (yyyy-MM-dd HH:mm)</string>
+    <string name="lib_error_required">Required field</string>
+    <string name="lib_error_phone">Invalid phone</string>
+    <string name="lib_error_email">Invalid email</string>
+    <string name="lib_error_books">Select at least one book</string>
+    <string name="lib_error_branch">Select a branch</string>
+    <string name="lib_error_date_format">Use the format yyyy-MM-dd HH:mm</string>
+    <string name="lib_error_date_order">Return date must be after the reservation date</string>
+    <string name="lib_saving">Saving…</string>
+    <string name="lib_deleting">Deleting…</string>
+
+    <string-array name="lib_books">
+        <item>Don Quijote</item>
+        <item>Cien Años de Soledad</item>
+        <item>El Principito</item>
+    </string-array>
+</resources>

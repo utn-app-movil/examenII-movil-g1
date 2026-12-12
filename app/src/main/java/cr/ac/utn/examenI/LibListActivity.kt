@@ -32,17 +32,17 @@ class LibListActivity : AppCompatActivity(), OnItemClickListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_lib_list)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.lib_main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
+        rvList = findViewById(R.id.lib_rvList)
         rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
+        txtSearch = findViewById(R.id.lib_txtSearch)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<Button>(R.id.lib_btnAdd).setOnClickListener {
             util.openActivity(this, LibCrudActivity::class.java)
         }
 
