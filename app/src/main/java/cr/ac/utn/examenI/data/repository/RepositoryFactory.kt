@@ -76,8 +76,8 @@ object RepositoryFactory {
     fun getSinRepository(context: Context): IBaseRepository<SinEntity> =
         SinRepository(getDb(context).sinDao(), getDb(context).masterCatalogDao(), ApiClient.createService(SinApiService::class.java))
 
-    fun getTrainRepository(context: Context): IBaseRepository<TrainEntity> =
-        TrainRepository(getDb(context).trainDao(), getDb(context).masterCatalogDao(), ApiClient.createService(TrainApiService::class.java))
+    fun getTrainRepository(context: Context): TrainRepository =
+        TrainRepository(getDb(context).trainCatalogDao(), getDb(context).userSessionDao(), ApiClient.createService(TrainApiService::class.java))
 
     fun getVacRepository(context: Context): IBaseRepository<VacEntity> =
         VacRepository(getDb(context).vacDao(), getDb(context).masterCatalogDao(), ApiClient.createService(VacApiService::class.java))

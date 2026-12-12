@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="train_hint_id">Cédula</string>
+    <string name="train_hint_name">Nombre</string>
+    <string name="train_hint_first_name">Primer apellido</string>
+    <string name="train_hint_last_name">Segundo apellido</string>
+    <string name="train_hint_phone">Teléfono (8 dígitos)</string>
+    <string name="train_hint_email">Correo electrónico</string>
+    <string name="train_hint_address">Dirección</string>
+    <string name="train_label_course">Curso</string>
+    <string name="train_hint_instructor">Instructor</string>
+    <string name="train_hint_hours">Horas</string>
+    <string name="train_hint_grade">Nota (0 - 100)</string>
+    <string name="train_label_approved">Aprobado</string>
+    <string name="train_hint_search">Buscar…</string>
+    <string name="train_loading">Procesando…</string>
+    <string name="train_msg_required">Complete todos los campos requeridos.</string>
+    <string name="train_msg_invalid_id">La cédula debe tener entre 9 y 12 dígitos.</string>
+    <string name="train_msg_invalid_phone">El teléfono debe tener 8 dígitos.</string>
+    <string name="train_msg_invalid_email">El correo electrónico no es válido.</string>
+    <string name="train_msg_invalid_grade">La nota debe estar entre 0 y 100.</string>
+    <string name="train_msg_no_courses">No hay cursos en el catálogo.</string>
+</resources>

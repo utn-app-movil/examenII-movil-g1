@@ -1,24 +1,29 @@
 package cr.ac.utn.examenI
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import cr.ac.utn.examenI.data.local.CourseEntity
 import cr.ac.utn.examenI.domain.model.TrainModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.TrainViewModel
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 
 class TrainCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -28,14 +33,17 @@ class TrainCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var chkKotlin: CheckBox
-    private lateinit var chkAndroid: CheckBox
-    private lateinit var chkGit: CheckBox
-    private lateinit var chkScrum: CheckBox
-    private lateinit var txtDateTime: EditText
+    private lateinit var spnCourseName: Spinner
+    private lateinit var txtInstructor: EditText
+    private lateinit var txtHours: EditText
+    private lateinit var txtGrade: EditText
+    private lateinit var chkApproved: CheckBox
 
-    private val viewModel: TrainViewModel by viewModels()
+    private val viewModel: TrainViewModel by viewModels {
+        TrainViewModel.Factory(application) }
     private var currentId: String? = null
+    private var courses = emptyList<CourseEntity>()
+    private var minGrade = 0.0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,50 +55,82 @@ class TrainCrudActivity : AppCompatActivity() {
             insets
         }
 
-        txtId = findViewById(R.id.txtId)
-        txtName = findViewById(R.id.txtName)
-        txtFirstName = findViewById(R.id.txtFirstName)
-        txtLastName = findViewById(R.id.txtLastName)
-        txtPhone = findViewById(R.id.txtPhone)
-        txtEmail = findViewById(R.id.txtEmail)
-        txtAddress = findViewById(R.id.txtAddress)
-        chkKotlin = findViewById(R.id.chkKotlin)
-        chkAndroid = findViewById(R.id.chkAndroid)
-        chkGit = findViewById(R.id.chkGit)
-        chkScrum = findViewById(R.id.chkScrum)
-        txtDateTime = findViewById(R.id.txtDateTime)
-
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
+        txtId = findViewById(R.id.train_txtId)
+        txtName = findViewById(R.id.train_txtName)
+        txtFirstName = findViewById(R.id.train_txtFirstName)
+        txtLastName = findViewById(R.id.train_txtLastName)
+        txtPhone = findViewById(R.id.train_txtPhone)
+        txtEmail = findViewById(R.id.train_txtEmail)
+        txtAddress = findViewById(R.id.train_txtAddress)
+        spnCourseName = findViewById(R.id.train_spnCourseName)
+        txtInstructor = findViewById(R.id.train_txtInstructor)
+        txtHours = findViewById(R.id.train_txtHours)
+        txtGrade = findViewById(R.id.train_txtGrade)
+        chkApproved = findViewById(R.id.train_chkApproved)
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now()))
+
+        spnCourseName.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                txtHours.setText(courses[position].hours.toString())
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
+        txtGrade.doAfterTextChanged { updateApproved() }
 
+        loadCatalog()
     }
 
-    private fun loadExistingData(id: String) {
+    private fun loadCatalog() {
         lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            chkKotlin.isChecked = item.courseName.contains("Kotlin")
-            chkAndroid.isChecked = item.courseName.contains("Android")
-            chkGit.isChecked = item.courseName.contains("Git")
-            chkScrum.isChecked = item.courseName.contains("Scrum")
-            txtDateTime.setText(item.completionDate)
+            viewModel.fetchCatalog()
+            courses = viewModel.getCourses()
+            minGrade = viewModel.getMinGrade()
+            spnCourseName.adapter = ArrayAdapter(
+                this@TrainCrudActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                courses.map { it.name }
+            )
+            if (!currentId.isNullOrEmpty()) loadExistingData(currentId!!)
         }
+    }
+
+    private suspend fun loadExistingData(recordId: String) {
+        val item = viewModel.getById(recordId)
+        if (item == null) {
+            Toast.makeText(this, getString(R.string.TextDataNoFound), Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        txtId.setText(item.id)
+        txtId.isEnabled = false
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        val position = courses.indexOfFirst { it.name == item.courseName }
+        if (position >= 0) spnCourseName.setSelection(position)
+        txtInstructor.setText(item.instructor)
+        txtHours.setText(item.hours.toString())
+        txtGrade.setText(item.grade.toString())
+        chkApproved.isChecked = item.approved
+    }
+
+    private fun updateApproved() {
+        val grade = txtGrade.text.toString().toDoubleOrNull()
+        chkApproved.isChecked = grade != null && grade >= minGrade
+    }
+
+    private fun showMessage(messageId: Int) {
+        Toast.makeText(this, getString(messageId), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showApiError(messageId: Int) {
+        val message = "${getString(messageId)}\n${viewModel.lastMessage}".trim()
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun doSave() {
@@ -98,60 +138,89 @@ class TrainCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val dateTimeStr = txtDateTime.text.toString().trim()
+        val instructor = txtInstructor.text.toString().trim()
+        val gradeText = txtGrade.text.toString().trim()
 
-        if (id.isEmpty() || name.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        if (id.isEmpty() || name.isEmpty() || firstName.isEmpty() || lastName.isEmpty() ||
+            phone.isEmpty() || email.isEmpty() || address.isEmpty() ||
+            instructor.isEmpty() || gradeText.isEmpty()) {
+            showMessage(R.string.train_msg_required)
+            return
+        }
+        if (courses.isEmpty()) {
+            showMessage(R.string.train_msg_no_courses)
+            return
+        }
+        if (!id.matches(Regex("\\d{9,12}"))) {
+            showMessage(R.string.train_msg_invalid_id)
+            return
+        }
+        if (!phone.matches(Regex("\\d{8}"))) {
+            showMessage(R.string.train_msg_invalid_phone)
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showMessage(R.string.train_msg_invalid_email)
+            return
+        }
+        val grade = gradeText.toDoubleOrNull()
+        if (grade == null || grade < 0.0 || grade > 100.0) {
+            showMessage(R.string.train_msg_invalid_grade)
             return
         }
 
-        val selectedCourses = mutableListOf<String>()
-        if (chkKotlin.isChecked) selectedCourses.add("Kotlin")
-        if (chkAndroid.isChecked) selectedCourses.add("Android")
-        if (chkGit.isChecked) selectedCourses.add("Git")
-        if (chkScrum.isChecked) selectedCourses.add("Scrum")
-
+        val course = courses[spnCourseName.selectedItemPosition]
         val model = TrainModel(
+            recordId = currentId.orEmpty(),
             id = id,
             name = name,
             firstName = firstName,
             lastName = lastName,
-            phone = phone,
+            phone = phone.toInt(),
             email = email,
             address = address,
-            courseName = if (selectedCourses.isNotEmpty()) selectedCourses.joinToString(", ") else "Curso General",
-            instructor = "Prof. Juan Pérez",
-            hours = 40,
-            grade = 85.0,
-            status = "APROBADO",
-            completionDate = dateTimeStr
+            courseName = course.name,
+            instructor = instructor,
+            hours = course.hours,
+            grade = grade,
+            approved = grade >= minGrade
         )
+        val isNew = currentId.isNullOrEmpty()
 
-        lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
-            if (success) {
-                Toast.makeText(this@TrainCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
-                finish()
-            } else {
-                Toast.makeText(this@TrainCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+        util.showDialogCondition(this, getString(R.string.TextSaveQuestion)) {
+            lifecycleScope.launch {
+                val progress = util.showProgressDialog(this@TrainCrudActivity, getString(R.string.train_loading))
+                val success = viewModel.save(model, isNew)
+                progress.dismiss()
+                if (success) {
+                    showMessage(R.string.TextSaveSuccess)
+                    finish()
+                } else {
+                    showApiError(R.string.TextSaveError)
+                }
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val recordId = currentId
+        if (recordId.isNullOrEmpty()) {
+            showMessage(R.string.TextDataNoFound)
+            return
+        }
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
-                val success = viewModel.delete(id)
+                val progress = util.showProgressDialog(this@TrainCrudActivity, getString(R.string.train_loading))
+                val success = viewModel.delete(recordId)
+                progress.dismiss()
                 if (success) {
-                    Toast.makeText(this@TrainCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
+                    showMessage(R.string.TextDeleteSuccess)
                     finish()
                 } else {
-                    Toast.makeText(this@TrainCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                    showApiError(R.string.TextDeleteError)
                 }
             }
         }
