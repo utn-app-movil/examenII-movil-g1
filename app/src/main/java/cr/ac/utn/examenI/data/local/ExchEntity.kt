@@ -2,6 +2,7 @@ package cr.ac.utn.examenI.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import cr.ac.utn.examenI.domain.model.ExchModel
 
 @Entity(tableName = "tbl_exchanges")
@@ -11,7 +12,7 @@ data class ExchEntity(
     val name: String = "",
     val firstName: String = "",
     val lastName: String = "",
-    val phone: Int = 0,
+    val phone: String = "",
     val email: String = "",
     val address: String = "",
     val exchangeRate: Double = 0.0,
@@ -19,16 +20,17 @@ data class ExchEntity(
     val currencyType: String = "",
     val bank: String = "",
     val totalAmountToPay: Double = 0.0,
+    @SerializedName(value = "exchangeDateTime", alternate = ["dateTime"])
     val exchangeDateTime: String = "",
     val createdBy: String = ""
 ) {
     fun toDomain() = ExchModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
+        recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
+        id = if (!id.isNullOrEmpty()) id else (recordId ?: ""),
         name = name ?: "",
         firstName = firstName ?: "",
         lastName = lastName ?: "",
-        phone = phone ?: 0,
+        phoneStr = phone ?: "",
         email = email ?: "",
         address = address ?: "",
         exchangeRate = exchangeRate ?: 0.0,
@@ -47,7 +49,7 @@ fun ExchModel.toEntity() = ExchEntity(
     name = name ?: "",
     firstName = firstName ?: "",
     lastName = lastName ?: "",
-    phone = phone,
+    phone = if (phoneStr.isNotEmpty()) phoneStr else (if (phone > 0) phone.toString() else ""),
     email = email ?: "",
     address = address ?: "",
     exchangeRate = exchangeRate,
