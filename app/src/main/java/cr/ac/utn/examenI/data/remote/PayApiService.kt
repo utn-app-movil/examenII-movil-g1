@@ -1,19 +1,29 @@
 package cr.ac.utn.examenI.data.remote
 
-import cr.ac.utn.examenI.data.local.PayEntity
-import cr.ac.utn.examenI.data.remote.catalog.*
+import com.google.gson.JsonElement
+import cr.ac.utn.examenI.data.remote.catalog.PayCatalogDto
 import retrofit2.Response
 import retrofit2.http.*
 
 interface PayApiService {
-
+    @GET("api/payroll/catalog")
     suspend fun getCatalog(): Response<ApiResponse<PayCatalogDto>>
 
-    suspend fun getAll(): Response<ApiResponse<List<PayEntity>>>
+    @GET("api/payroll")
+    suspend fun getAll(): Response<ApiResponse<List<PayRemoteRecord>>>
 
-    suspend fun create( item: PayEntity): Response<ApiResponse<PayEntity>>
+    @GET("api/payroll/{recordId}")
+    suspend fun getById(@Path("recordId") id: String): Response<ApiResponse<PayRemoteRecord>>
 
-    suspend fun update( id: String,  item: PayEntity): Response<ApiResponse<PayEntity>>
+    @POST("api/payroll")
+    suspend fun create(@Body item: PayRequest): Response<ApiResponse<PayRemoteRecord>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @PUT("api/payroll/{recordId}")
+    suspend fun update(@Path("recordId") id: String, @Body item: PayRequest): Response<ApiResponse<PayRemoteRecord>>
+
+    @DELETE("api/payroll/{recordId}")
+    suspend fun delete(@Path("recordId") id: String): Response<ApiResponse<PayRemoteRecord>>
+
+    @GET("api/currencies/rates")
+    suspend fun getCurrencyRates(): Response<ApiResponse<JsonElement>>
 }

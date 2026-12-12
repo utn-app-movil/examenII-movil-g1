@@ -9,6 +9,7 @@ data class PayModel(
     override val phone: Int = 0,
     override val email: String = "",
     override val address: String = "",
+    val position: String = "",
     val baseSalary: Double = 0.0,
     val overtimeHours: Double = 0.0,
     val deductions: Double = 0.0,
@@ -17,5 +18,5 @@ data class PayModel(
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "$name $firstName $lastName - Neto: \$$netSalary ($payPeriod)".trim()
+        get() = "$name $firstName $lastName - Neto: ₡$netSalary".trim()
 }

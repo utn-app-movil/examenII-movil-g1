@@ -1,6 +1,7 @@
 package cr.ac.utn.examenI.data.local
 
 import androidx.room.Entity
+import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import cr.ac.utn.examenI.domain.model.PayModel
 
@@ -21,6 +22,9 @@ data class PayEntity(
     val payPeriod: String = "",
     val createdBy: String = ""
 ) {
+    @Ignore
+    var position: String = ""
+
     fun toDomain() = PayModel(
         recordId = recordId ?: id ?: "",
         id = id ?: recordId ?: "",
@@ -30,6 +34,7 @@ data class PayEntity(
         phone = phone ?: 0,
         email = email ?: "",
         address = address ?: "",
+        position = position,
         baseSalary = baseSalary ?: 0.0,
         overtimeHours = overtimeHours ?: 0.0,
         deductions = deductions ?: 0.0,
@@ -40,7 +45,7 @@ data class PayEntity(
 }
 
 fun PayModel.toEntity() = PayEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
+    recordId = recordId,
     id = id ?: "",
     name = name ?: "",
     firstName = firstName ?: "",
@@ -54,4 +59,4 @@ fun PayModel.toEntity() = PayEntity(
     netSalary = netSalary,
     payPeriod = payPeriod ?: "",
     createdBy = createdBy ?: ""
-)
+).also { it.position = position }

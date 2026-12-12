@@ -5,6 +5,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -76,13 +77,13 @@ class PayListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.payPeriod.contains(query, ignoreCase = true)
+                        it.id.contains(query, ignoreCase = true) || it.position.contains(query, ignoreCase = true)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, PayCrudActivity::class.java, EXTRA_ID, obj.id)
+        util.openActivity(this, PayCrudActivity::class.java, EXTRA_ID, (obj as PayModel).recordId)
     }
 }
