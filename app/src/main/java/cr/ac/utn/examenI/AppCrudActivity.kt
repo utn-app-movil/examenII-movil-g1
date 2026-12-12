@@ -4,7 +4,8 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
-import android.widget.Button
+import android.view.View
+import android.widget.AdapterView
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
@@ -29,78 +30,99 @@ class AppCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var txtDoctor: EditText
+    private lateinit var spnDoctor: Spinner
     private lateinit var spnSpecialty: Spinner
     private lateinit var txtDateTime: EditText
 
     private val viewModel: AppViewModel by viewModels()
     private var currentId: String? = null
-    private var specialties = mutableListOf("Medicina General", "Pediatría", "Dermatología", "Cardiología", "Ginecología")
+    private var doctorsBySpecialty = emptyMap<String, List<String>>()
+    private var ready = false
+    private var submitting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_app_crud)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.app_crud_root)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        txtId = findViewById(R.id.txtId)
-        txtName = findViewById(R.id.txtName)
-        txtFirstName = findViewById(R.id.txtFirstName)
-        txtLastName = findViewById(R.id.txtLastName)
-        txtPhone = findViewById(R.id.txtPhone)
-        txtEmail = findViewById(R.id.txtEmail)
-        txtAddress = findViewById(R.id.txtAddress)
-        txtDoctor = findViewById(R.id.txtDoctor)
-        spnSpecialty = findViewById(R.id.spnSpecialty)
-        txtDateTime = findViewById(R.id.txtDateTime)
-
-        updateSpinner()
-
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                specialties.clear()
-                specialties.addAll(fetched)
-                updateSpinner()
-            }
-        }
+        txtId = findViewById(R.id.app_txt_id)
+        txtName = findViewById(R.id.app_txt_name)
+        txtFirstName = findViewById(R.id.app_txt_first_name)
+        txtLastName = findViewById(R.id.app_txt_last_name)
+        txtPhone = findViewById(R.id.app_txt_phone)
+        txtEmail = findViewById(R.id.app_txt_email)
+        txtAddress = findViewById(R.id.app_txt_address)
+        spnDoctor = findViewById(R.id.app_spn_doctor)
+        spnSpecialty = findViewById(R.id.app_spn_specialty)
+        txtDateTime = findViewById(R.id.app_txt_date_time)
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(1)))
-        }
-
-
-    }
-
-    private fun updateSpinner() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, specialties)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnSpecialty.adapter = adapter
-    }
-
-    private fun loadExistingData(id: String) {
         lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            txtDoctor.setText(item.doctorName)
-            val pos = specialties.indexOf(item.specialty)
-            if (pos >= 0) spnSpecialty.setSelection(pos)
-            txtDateTime.setText(item.appointmentDateTime)
+            appRequest(R.string.app_load_error) {
+                val specialties = viewModel.fetchCatalog()
+                doctorsBySpecialty = specialties.associateWith { viewModel.getDoctors(it) }
+                setOptions(spnSpecialty, specialties)
+                val recordId = currentId
+                val item = if (recordId == null) null else viewModel.getById(recordId)
+                if (recordId != null && item == null) {
+                    Toast.makeText(this@AppCrudActivity, R.string.TextDataNoFound, Toast.LENGTH_SHORT).show()
+                    finish()
+                    return@appRequest
+                }
+                if (item == null) {
+                    txtDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(1)))
+                } else {
+                    loadExistingData(item)
+                    spnSpecialty.setSelection(specialties.indexOf(item.specialty))
+                }
+                var selectedSpecialty = spnSpecialty.selectedItem?.toString()
+                updateDoctors(selectedSpecialty, item?.doctorName)
+                spnSpecialty.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                        val specialty = specialties[position]
+                        if (specialty != selectedSpecialty) {
+                            selectedSpecialty = specialty
+                            updateDoctors(specialty, null)
+                        }
+                    }
+                    override fun onNothingSelected(parent: AdapterView<*>) {
+                        selectedSpecialty = null
+                        updateDoctors(null, null)
+                    }
+                }
+                ready = true
+                invalidateOptionsMenu()
+            }
         }
+    }
+
+    private fun setOptions(spinner: Spinner, values: List<String>) {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, values)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+    }
+
+    private fun updateDoctors(specialty: String?, doctor: String?) {
+        val doctors = doctorsBySpecialty[specialty].orEmpty()
+        setOptions(spnDoctor, doctors)
+        if (doctor != null) spnDoctor.setSelection(doctors.indexOf(doctor))
+    }
+
+    private fun loadExistingData(item: AppModel) {
+        txtId.setText(item.id)
+        txtId.isEnabled = false
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(item.contactPhone)
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        txtDateTime.setText(item.appointmentDateTime)
     }
 
     private fun doSave() {
@@ -108,35 +130,36 @@ class AppCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val doctor = txtDoctor.text.toString().trim()
+        val doctor = spnDoctor.selectedItem?.toString().orEmpty()
         val specialty = spnSpecialty.selectedItem?.toString() ?: ""
         val dateTimeStr = txtDateTime.text.toString().trim()
 
-        if (id.isEmpty() || name.isEmpty() || doctor.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        if (listOf(id, name, firstName, lastName, phone, email, address, doctor, specialty).any { it.isBlank() }) {
+            Toast.makeText(this, R.string.app_required_fields, Toast.LENGTH_SHORT).show()
             return
         }
 
         val dt = util.parseStringToDateTimeModern(dateTimeStr)
-        if (dt == null) {
-            Toast.makeText(this, "Formato de fecha y hora inválido (yyyy-MM-dd HH:mm)", Toast.LENGTH_SHORT).show()
+        if (dt == null || util.formatDateTime(dt) != dateTimeStr) {
+            Toast.makeText(this, R.string.app_date_format, Toast.LENGTH_SHORT).show()
             return
         }
 
         if (!dt.isAfter(LocalDateTime.now())) {
-            Toast.makeText(this, "La fecha y hora de la cita debe ser posterior a la actual.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.app_future_date, Toast.LENGTH_SHORT).show()
             return
         }
 
         val model = AppModel(
+            recordId = currentId.orEmpty(),
             id = id,
             name = name,
             firstName = firstName,
             lastName = lastName,
-            phone = phone,
+            contactPhone = phone,
             email = email,
             address = address,
             doctorName = doctor,
@@ -144,31 +167,46 @@ class AppCrudActivity : AppCompatActivity() {
             appointmentDateTime = dateTimeStr
         )
 
-        lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
-            if (success) {
-                Toast.makeText(this@AppCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
-                finish()
-            } else {
-                Toast.makeText(this@AppCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
-            }
+        submit(R.string.TextSaveSuccess, R.string.TextSaveError) {
+            viewModel.save(model, currentId == null)
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val id = currentId ?: return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
-            lifecycleScope.launch {
-                val success = viewModel.delete(id)
-                if (success) {
-                    Toast.makeText(this@AppCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
-                    finish()
-                } else {
-                    Toast.makeText(this@AppCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+            submit(R.string.TextDeleteSuccess, R.string.TextDeleteError) { viewModel.delete(id) }
+        }
+    }
+
+    private fun submit(success: Int, error: Int, action: suspend () -> Boolean) {
+        if (!ready || submitting) return
+        submitting = true
+        invalidateOptionsMenu()
+        lifecycleScope.launch {
+            try {
+                appRequest(error) {
+                    if (action()) {
+                        Toast.makeText(this@AppCrudActivity, success, Toast.LENGTH_SHORT).show()
+                        finish()
+                    } else {
+                        Toast.makeText(this@AppCrudActivity, error, Toast.LENGTH_SHORT).show()
+                    }
                 }
+            } finally {
+                submitting = false
+                invalidateOptionsMenu()
             }
         }
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.mnu_save).isEnabled = ready && !submitting
+        menu.findItem(R.id.mnu_delete).apply {
+            isVisible = currentId != null
+            isEnabled = ready && !submitting
+        }
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {

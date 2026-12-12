@@ -32,17 +32,17 @@ class AppListActivity : AppCompatActivity(), OnItemClickListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_app_list)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.app_list_root)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
+        rvList = findViewById(R.id.app_rv_list)
         rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
+        txtSearch = findViewById(R.id.app_txt_search)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<Button>(R.id.app_btn_add).setOnClickListener {
             util.openActivity(this, AppCrudActivity::class.java)
         }
 
@@ -65,8 +65,8 @@ class AppListActivity : AppCompatActivity(), OnItemClickListener {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
-            viewModel.syncList()
+            appRequest(R.string.app_load_error) { viewModel.fetchCatalog() }
+            appRequest(R.string.app_load_error) { viewModel.syncList() }
         }
     }
 
@@ -84,6 +84,7 @@ class AppListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, AppCrudActivity::class.java, EXTRA_ID, obj.id)
+        val appointment = obj as AppModel
+        util.openActivity(this, AppCrudActivity::class.java, EXTRA_ID, appointment.recordId)
     }
 }
