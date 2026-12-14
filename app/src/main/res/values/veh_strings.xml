@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="veh_hint_id">Cédula del conductor</string>
+    <string name="veh_hint_name">Nombre</string>
+    <string name="veh_hint_first_name">Primer apellido</string>
+    <string name="veh_hint_last_name">Segundo apellido</string>
+    <string name="veh_hint_phone">Teléfono</string>
+    <string name="veh_hint_email">Correo electrónico</string>
+    <string name="veh_hint_address">Dirección</string>
+    <string name="veh_hint_vehicle_id">ID del vehículo</string>
+    <string name="veh_hint_range_km">Autonomía estimada (km)</string>
+    <string name="veh_hint_initial_battery">Batería inicial (%)</string>
+    <string name="veh_hint_final_battery">Batería final (%)</string>
+    <string name="veh_label_brand">Marca:</string>
+    <string name="veh_label_vehicle_type">Tipo de vehículo:</string>
+    <string name="veh_label_charge_date">Fecha y hora de carga (yyyy-MM-dd HH:mm):</string>
+    <string name="veh_hint_charge_date">2025-01-10 10:00</string>
+    <string name="veh_required_fields">Complete todos los campos.</string>
+    <string name="veh_invalid_id">La cédula debe tener entre 9 y 12 dígitos.</string>
+    <string name="veh_invalid_phone">El teléfono debe tener 8 dígitos.</string>
+    <string name="veh_invalid_email">El correo electrónico no es válido.</string>
+    <string name="veh_invalid_range">La autonomía debe ser mayor a 0 km.</string>
+    <string name="veh_invalid_battery">El porcentaje de batería debe estar entre 0 y 100.</string>
+    <string name="veh_invalid_battery_levels">La batería final debe ser mayor que la batería inicial.</string>
+    <string name="veh_invalid_date">La fecha de carga debe tener el formato yyyy-MM-dd HH:mm.</string>
+    <string name="veh_future_date">La fecha de carga no puede ser mayor a la fecha actual.</string>
+    <string name="veh_catalog_empty">No hay marcas o tipos de vehículo guardados. Ingrese primero a la lista con conexión.</string>
+    <string name="veh_record_not_found">No se encontró el registro.</string>
+    <string name="veh_delete_new_record">Solo se pueden eliminar registros guardados.</string>
+    <string name="veh_session_error">No hay una sesión activa. Inicie sesión de nuevo.</string>
+</resources>

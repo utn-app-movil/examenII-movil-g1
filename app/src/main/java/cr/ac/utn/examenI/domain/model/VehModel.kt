@@ -9,14 +9,15 @@ data class VehModel(
     override val phone: Int = 0,
     override val email: String = "",
     override val address: String = "",
-    val plateNumber: String = "",
-    val model: String = "",
-    val batteryCapacityKwh: Double = 0.0,
-    val rangeKm: Int = 0,
-    val status: String = "",
-    val lastMaintenanceDate: String = "",
+    val vehicleId: String = "",
+    val rangeKm: Double = 0.0,
+    val initialBattery: Double = 0.0,
+    val finalBattery: Double = 0.0,
+    val brand: String = "",
+    val vehicleType: String = "",
+    val chargeDate: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "Placa: $plateNumber - Modelo: $model ($status)".trim()
+        get() = "$name $firstName $lastName - $vehicleId ($brand)".trim()
 }

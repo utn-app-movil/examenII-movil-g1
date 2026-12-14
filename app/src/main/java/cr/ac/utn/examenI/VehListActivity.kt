@@ -75,15 +75,17 @@ class VehListActivity : AppCompatActivity(), OnItemClickListener {
             allItems
         } else {
             allItems.filter {
-                it.fullName.contains(query, ignoreCase = true) ||
-                        it.plateNumber.contains(query, ignoreCase = true) ||
-                        it.model.contains(query, ignoreCase = true)
+                it.id.contains(query, ignoreCase = true) ||
+                        it.fullName.contains(query, ignoreCase = true) ||
+                        it.vehicleType.contains(query, ignoreCase = true)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, VehCrudActivity::class.java, EXTRA_ID, obj.id)
+        if (obj is VehModel) {
+            util.openActivity(this, VehCrudActivity::class.java, EXTRA_ID, obj.recordId)
+        }
     }
 }

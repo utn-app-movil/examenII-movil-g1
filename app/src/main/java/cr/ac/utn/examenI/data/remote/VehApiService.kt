@@ -7,13 +7,21 @@ import retrofit2.http.*
 
 interface VehApiService {
 
+    @GET("api/vehicles/catalog")
     suspend fun getCatalog(): Response<ApiResponse<VehCatalogDto>>
 
+    @GET("api/vehicles")
     suspend fun getAll(): Response<ApiResponse<List<VehEntity>>>
 
-    suspend fun create( item: VehEntity): Response<ApiResponse<VehEntity>>
+    @GET("api/vehicles/{recordId}")
+    suspend fun getById(@Path("recordId") id: String): Response<ApiResponse<VehEntity>>
 
-    suspend fun update( id: String, item: VehEntity): Response<ApiResponse<VehEntity>>
+    @POST("api/vehicles")
+    suspend fun create(@Body item: VehEntity): Response<ApiResponse<VehEntity>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @PUT("api/vehicles/{recordId}")
+    suspend fun update(@Path("recordId") id: String, @Body item: VehEntity): Response<ApiResponse<VehEntity>>
+
+    @DELETE("api/vehicles/{recordId}")
+    suspend fun delete(@Path("recordId") id: String): Response<ApiResponse<VehEntity>>
 }

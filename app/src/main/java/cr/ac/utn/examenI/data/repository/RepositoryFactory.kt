@@ -83,7 +83,7 @@ object RepositoryFactory {
         VacRepository(getDb(context).vacDao(), getDb(context).masterCatalogDao(), ApiClient.createService(VacApiService::class.java))
 
     fun getVehRepository(context: Context): IBaseRepository<VehEntity> =
-        VehRepository(getDb(context).vehDao(), getDb(context).masterCatalogDao(), ApiClient.createService(VehApiService::class.java))
+        VehRepository(getDb(context).vehDao(), getDb(context).vehCatalogDao(), ApiClient.createService(VehApiService::class.java))
 
     fun getWatRepository(context: Context): IBaseRepository<WatEntity> =
         WatRepository(getDb(context).watDao(), getDb(context).masterCatalogDao(), ApiClient.createService(WatApiService::class.java))
