@@ -7,8 +7,8 @@ import cr.ac.utn.examenI.data.remote.*
 object RepositoryFactory {
     private fun getDb(context: Context) = AppDatabase.getInstance(context)
 
-    fun getAppRepository(context: Context): IBaseRepository<AppEntity> =
-        AppRepository(getDb(context).appDao(), getDb(context).masterCatalogDao(), ApiClient.createService(AppApiService::class.java))
+    fun getAppRepository(context: Context): AppRepository =
+        AppRepository(getDb(context), ApiClient.createService(AppApiService::class.java))
 
     fun getBidRepository(context: Context): IBaseRepository<BidEntity> =
         BidRepository(getDb(context).bidDao(), getDb(context).masterCatalogDao(), ApiClient.createService(BidApiService::class.java))

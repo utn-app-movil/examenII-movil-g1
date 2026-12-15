@@ -1,47 +1,75 @@
 package cr.ac.utn.examenI.data.repository
 
-import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.remote.*
-import cr.ac.utn.examenI.data.remote.catalog.*
-import kotlinx.coroutines.flow.Flow
+import androidx.room.withTransaction
+import cr.ac.utn.examenI.data.local.AppDatabase
+import cr.ac.utn.examenI.data.local.MasterCatalogEntity
+import cr.ac.utn.examenI.data.remote.AppApiService
+import cr.ac.utn.examenI.data.remote.toRecord
+import cr.ac.utn.examenI.domain.model.AppModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import retrofit2.HttpException
+import java.io.IOException
 
-class AppRepository(private val dao: AppDao, private val catalogDao: MasterCatalogDao, private val api: AppApiService) : IBaseRepository<AppEntity> {
-    override fun getAllFlow(): Flow<List<AppEntity>> = dao.getAllFlow()
-    override suspend fun getById(id: String): AppEntity? = dao.getById(id)
+class AppRepository(private val db: AppDatabase, private val api: AppApiService) : IBaseRepository<AppModel> {
+    private val catalog = db.masterCatalogDao()
+    private val appointments = MutableStateFlow(emptyList<AppModel>())
+    private val specialtyCategory = "APP_SPECIALTY"
+
+    override fun getAllFlow(): StateFlow<List<AppModel>> = appointments
+
+    override suspend fun getById(id: String): AppModel? {
+        val response = api.getById(id)
+        if (!response.isSuccessful) throw HttpException(response)
+        return response.body()?.data?.toModel()
+    }
+
+    override suspend fun syncList() {
+        val response = api.getAll()
+        if (!response.isSuccessful) throw HttpException(response)
+        val list = response.body()?.data ?: throw IOException()
+        appointments.value = list.map { it.toModel() }
+    }
+
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.specialties?.map { it.name } ?: response.body()?.data?.doctors?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "APP_CATALOG", description = it) })
-                return list
+            if (!response.isSuccessful) throw HttpException(response)
+            val data = response.body()?.data ?: throw IOException()
+            val specialties = data.specialties ?: throw IOException()
+            val doctors = data.doctors ?: throw IOException()
+            db.withTransaction {
+                for (specialty in catalog.getByCategory(specialtyCategory)) {
+                    catalog.clearCategory("APP_DOCTOR_" + specialty.description)
+                }
+                catalog.clearCategory(specialtyCategory)
+                catalog.upsertAll(specialties.map {
+                    MasterCatalogEntity("APP_SPECIALTY_" + it.id, specialtyCategory, it.name)
+                })
+                catalog.upsertAll(doctors.map {
+                    MasterCatalogEntity("APP_DOCTOR_" + it.id, "APP_DOCTOR_" + it.specialty, it.name)
+                })
             }
-        } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("APP_CATALOG").map { it.code }
-    }
-    override suspend fun syncList() {
-        try {
-            val response = api.getAll()
-            if (response.isSuccessful && response.body()?.data != null) {
-                dao.upsertAll(response.body()!!.data!!)
-            }
-        } catch (e: Exception) { e.printStackTrace() }
-    }
-    override suspend fun save(item: AppEntity, isNew: Boolean): Boolean {
-        try {
-            val res = if (isNew) api.create(item) else api.update(item.recordId, item)
-            val updatedItem = res.body()?.data ?: item
-            dao.upsert(updatedItem)
-            return true
-        } catch (e: Exception) {
-            e.printStackTrace()
-            dao.upsert(item)
-            return true
+        } catch (e: IOException) {
+            if (catalog.getByCategory(specialtyCategory).isEmpty()) throw e
         }
+        return catalog.getByCategory(specialtyCategory).map { it.description }
     }
+
+    suspend fun getDoctors(specialty: String): List<String> =
+        catalog.getByCategory("APP_DOCTOR_" + specialty).map { it.description }
+
+    override suspend fun save(item: AppModel, isNew: Boolean): Boolean {
+        val session = db.userSessionDao().getSession() ?: return false
+        val body = item.toRecord(session.userId)
+        val response = if (isNew) api.create(body) else api.update(item.recordId, body)
+        if (!response.isSuccessful) throw HttpException(response)
+        return response.body()?.data != null
+    }
+
     override suspend fun delete(id: String): Boolean {
-        try { api.delete(id) } catch (e: Exception) { e.printStackTrace() }
-        dao.deleteById(id)
-        return true
+        val response = api.delete(id)
+        if (!response.isSuccessful) throw HttpException(response)
+        return response.body()?.data != null
     }
 }

@@ -25,7 +25,7 @@ data class AppEntity(
         name = name ?: "",
         firstName = firstName ?: "",
         lastName = lastName ?: "",
-        phone = phone ?: 0,
+        contactPhone = phone.toString(),
         email = email ?: "",
         address = address ?: "",
         doctorName = doctorName ?: "",

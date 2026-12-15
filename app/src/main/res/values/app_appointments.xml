@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_required_fields">Complete los datos del paciente, el médico y la especialidad.</string>
+    <string name="app_date_format">Ingrese la fecha y hora con el formato yyyy-MM-dd HH:mm.</string>
+    <string name="app_future_date">La fecha y hora de la cita deben ser posteriores a la actual.</string>
+    <string name="app_load_error">No se pudo cargar la información de citas.</string>
+</resources>
