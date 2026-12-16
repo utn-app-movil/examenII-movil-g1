@@ -85,6 +85,7 @@ class InvListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, InvCrudActivity::class.java, EXTRA_ID, obj.id)
+        val recordId = (obj as? InvModel)?.recordId?.takeIf { it.isNotEmpty() } ?: obj.id
+        util.openActivity(this, InvCrudActivity::class.java, EXTRA_ID, recordId)
     }
 }

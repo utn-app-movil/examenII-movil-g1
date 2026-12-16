@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inv_hint_id">ID number / Registrar ID</string>
+    <string name="inv_hint_name">First name</string>
+    <string name="inv_hint_first_name">First last name</string>
+    <string name="inv_hint_last_name">Second last name</string>
+    <string name="inv_hint_phone">Phone</string>
+    <string name="inv_hint_email">Email</string>
+    <string name="inv_hint_address">Address</string>
+    <string name="inv_hint_product_code">Product code</string>
+    <string name="inv_hint_product_name">Product name</string>
+    <string name="inv_hint_quantity">Quantity</string>
+    <string name="inv_label_supplier">Supplier:</string>
+    <string name="inv_hint_unit_cost">Unit cost</string>
+    <string name="inv_label_date_time">Entry date and time:</string>
+    <string name="inv_hint_date_time">yyyy-MM-dd HH:mm</string>
+    <string name="inv_hint_search">Search…</string>
+
+    <string name="inv_error_required_fields">Fill in ID number, name, email, product code and product name.</string>
+    <string name="inv_error_invalid_email">The email address is not valid.</string>
+    <string name="inv_error_no_supplier">No suppliers available. Check your connection.</string>
+    <string name="inv_error_quantity">Quantity must be greater than 0.</string>
+    <string name="inv_error_unit_cost">Unit cost must be greater than 0.</string>
+    <string name="inv_error_date_format">The date must use the format yyyy-MM-dd HH:mm.</string>
+    <string name="inv_error_date_future">The date and time cannot be later than the current ones.</string>
+    <string name="inv_error_no_session">There is no active session. Please log in again.</string>
+    <string name="inv_error_invalid_id">The ID number must have 9 to 12 digits, without hyphens.</string>
+</resources>
