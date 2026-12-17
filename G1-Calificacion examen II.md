@@ -1186,3 +1186,42 @@ Ningún estudiante declaró uso de IA en su documentación (búsqueda en los `.m
 | Indicio alto (60–90 %) | Indicio medio (30–70 %) | Indicio bajo o no determinable |
 |---|---|---|
 | eve (commit de 1437 líneas + KDoc uniforme) | app, med, recru, pay, exch, train, mark, fli, rent, pha, bid, inv, ship, veh | vac, cli, lib, payen, ens, dash, notif, sin, prod, lic, wat |
+
+---
+
+## 6. Tabla de calificaciones y uso de IA por estudiante
+
+| N.º | Módulo | Estudiante | Ejecución E1+E2 (/10) | Funcional F (/25) | Buenas prácticas B (/5) | Puntos confirmados (/40) | Pendiente E3+E4 (/10) | Nota mínima posible (/50) | Nota máxima posible (/50) | ¿Se demuestra uso de IA? | % de uso de IA demostrado | % de uso de IA estimado (orientativo, no verificado) | Estado |
+|---:|---|---|---:|---:|---:|---:|---|---:|---:|---|---|---|---|
+| 1 | `app_` | pablo-aguero | 8 | 24 | 5 | **37** | NV | 37 | 47 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 2 | `vac_` | carlos | 8 | 23 | 3 | **34** | NV | 34 | 44 | No | No determinable | 20–50 % | Pendiente E3/E4 |
+| 3 | `med_` | luism | 8 | 22 | 2 | **32** | NV | 32 | 42 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 4 | `cli_` | c-bonilla | 8 | 23 | 3 | **34** | NV | 34 | 44 | No | No determinable | 20–50 % | Pendiente E3/E4 |
+| 5 | `fli_` | BrandonConejo | 8 | 18 | 1 | **27** | NV | 27 | 37 | No | No determinable | No determinable (30–60 %) | Pendiente E3/E4 |
+| 6 | `rent_` | yordi | 8 | 17 | 2 | **27** | NV | 27 | 37 | No | No determinable | 30–60 % | Pendiente E3/E4 |
+| 7 | `eve_` | isaac | 8 | 24 | 4 | **36** | NV | 36 | 46 | No | No determinable | 60–90 % | Pendiente E3/E4 |
+| 8 | `pha_` | Jeremy | 8 | 22 | 3 | **33** | NV | 33 | 43 | No | No determinable | 30–60 % | Pendiente E3/E4 |
+| 9 | `recru_` | mario | 8 | 25 | 4 | **37** | NV | 37 | 47 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 10 | `bid_` | krystal | 8 | 22 | 3 | **33** | NV | 33 | 43 | No | No determinable | 30–60 % | Pendiente E3/E4 |
+| 11 | `sin_` | esmeralda | 8 | 7 | 1 | **16** | NV | 16 | 26 | No | No determinable | No determinable | Pendiente E3/E4 |
+| 12 | `pay_` | sharon | 8 | 24 | 2 | **34** | NV | 34 | 44 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 13 | `inv_` | bryan | 8 | 22 | 4 | **34** | NV | 34 | 44 | No | No determinable | 30–60 % | Pendiente E3/E4 |
+| 14 | `ship_` | maria | 8 | 23 | 3 | **34** | NV | 34 | 44 | No | No determinable | 30–60 % | Pendiente E3/E4 |
+| 15 | `lib_` | f-quiros | 8 | 20 | 4 | **32** | NV | 32 | 42 | No | No determinable | 20–50 % | Pendiente E3/E4 |
+| 16 | `exch_` | yul-reyes | 8 | 21 | 1 | **30** | NV | 30 | 40 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 17 | `train_` | jp-rios | 8 | 24 | 4 | **36** | NV | 36 | 46 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 18 | `notif_` | nailea | 8 | 7 | 1 | **16** | NV | 16 | 26 | No | No determinable | Bajo (0–30 %) | Pendiente E3/E4 |
+| 19 | `dash_` | kristel | 8 | 12 | 1 | **21** | NV | 21 | 31 | No | No determinable | 20–50 % | Pendiente E3/E4 |
+| 20 | `payen_` | allen | 8 | 22 | 4 | **34** | NV | 34 | 44 | No | No determinable | 20–50 % | Pendiente E3/E4 |
+| 21 | `mark_` | diana | 8 | 21 | 3 | **32** | NV | 32 | 42 | No | No determinable | 40–70 % | Pendiente E3/E4 |
+| 22 | `ens_` | jimena | 8 | 21 | 2 | **31** | NV | 31 | 41 | No | No determinable | 20–50 % | Pendiente E3/E4 |
+| 23 | `veh_` | saray | 8 | 24 | 3 | **35** | NV | 35 | 45 | No | No determinable | 30–60 % | Pendiente E3/E4 |
+| 24 | `prod_` | Jordan | 8 | 4 | 1 | **13** | NV | 13 | 23 | No | No determinable | No determinable | Pendiente E3/E4 |
+| 25 | `lic_` | jose-andres | 8 | 0 | 0 | **8** | NV | 8 | 18 | No aplica | No aplica | No aplica | Sin entrega |
+| 26 | `wat_` | (sin asignar) | 8 | 0 | 0 | **8** | NV | 8 | 18 | No aplica | No aplica | No aplica | Sin entrega |
+
+**Notas:**
+- **Nota sobre 50:** sigue pendiente. La mínima supone 0 puntos en E3 + E4 y la máxima, 10. NV significa "no verificado".
+- **¿Se demuestra uso de IA?:** "No" significa que no hay prueba; no significa que el estudiante no la haya usado. No se encontraron declaraciones ni rastros explícitos de IA en commits, descripciones de PR, código ni documentos de texto entregados. No se revisó el texto contenido en las imágenes.
+- **% estimado:** es una apreciación cualitativa basada en commits y estilo de código, no una medición. No debe usarse como prueba ni para descontar puntos; sirve para orientar la defensa oral.
+- **No aplica:** módulos sin entrega. Sus 8 puntos provienen solo de E1 y E2, asignados por instrucción del docente.
